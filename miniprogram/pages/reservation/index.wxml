@@ -63,6 +63,14 @@
     </button>
   </view>
 
+  <button
+    wx:if="{{team.isRecruiting || team.isScheduled}}"
+    class="leave-button"
+    bindtap="exitTeam"
+  >
+    临时有事，退出组队
+  </button>
+
   <button wx:if="{{adminEntryEnabled}}" class="admin-link" bindtap="goAdmin">门店管理</button>
 </view>
 

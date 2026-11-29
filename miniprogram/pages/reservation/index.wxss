@@ -197,6 +197,18 @@
   margin: auto;
 }
 
+.leave-button {
+  display: block !important;
+  width: 100% !important;
+  min-height: 82rpx;
+  margin-top: 18rpx;
+  border: 1rpx solid #e4c7bc;
+  border-radius: 20rpx;
+  color: #bd512f;
+  font-size: 24rpx;
+  background: #fffaf7;
+}
+
 .admin-link {
   display: block !important;
   margin: 36rpx auto 0;

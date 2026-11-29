@@ -72,4 +72,31 @@ test("组队创建不写入任何包厢", () => {
     before.rooms.map((room) => room.status),
     after.rooms.map((room) => room.status)
   );
+  assert.equal(store.getAdminOverview().notifications[0].type, "TEAM_CREATED");
+});
+
+test("用户退出已预约牌局后释放座位并通知管理员", () => {
+  const before = store.getMyReservation().team;
+  assert.equal(before.status, TEAM_STATUS.SCHEDULED);
+
+  const updated = store.leaveTeam(before.id);
+  assert.equal(updated.count, 3);
+  assert.equal(updated.status, TEAM_STATUS.RECRUITING);
+
+  const admin = store.getAdminOverview();
+  assert.equal(admin.notifications[0].type, "MEMBER_LEFT");
+  assert.equal(admin.unreadCount, 1);
+
+  admin.notifications[0].read = true;
+  assert.ok(store.markAdminNotificationsRead().notifications.every((item) => item.read));
+});
+
+test("四人成团时通知管理员组队成功", () => {
+  const recruiting = store
+    .getTeams()
+    .teams.find((team) => team.isRecruiting && team.remaining === 1);
+  assert.ok(recruiting);
+  store.joinTeam(recruiting.id);
+  const admin = store.getAdminOverview();
+  assert.ok(admin.notifications.some((item) => item.type === "TEAM_FULL"));
 });

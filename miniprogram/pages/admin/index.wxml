@@ -27,6 +27,29 @@
 
   <view wx:if="{{warning}}" class="warning-row">{{warning}}</view>
 
+  <view wx:if="{{notifications.length}}" class="notice-section">
+    <view class="section-head notice-head">
+      <view class="notice-title-row">
+        <text class="section-title">消息通知</text>
+        <text wx:if="{{unreadCount}}" class="notice-count">{{unreadCount}} 条未读</text>
+      </view>
+      <button wx:if="{{unreadCount}}" class="mark-read" bindtap="markNotificationsRead">全部已读</button>
+    </view>
+    <view class="notice-list">
+      <view
+        wx:for="{{notifications}}"
+        wx:key="id"
+        class="notice-item {{item.level === 'warning' ? 'is-warning' : ''}} {{item.read ? 'is-read' : ''}}"
+      >
+        <view class="notice-item__head">
+          <text class="notice-item__title">{{item.title}}</text>
+          <text class="notice-item__time">{{item.timeLabel}}</text>
+        </view>
+        <text class="notice-item__message">{{item.message}}</text>
+      </view>
+    </view>
+  </view>
+
   <view class="section-head">
     <text class="section-title">包厢情况</text>
     <text class="section-note">点击可修改状态</text>

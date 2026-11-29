@@ -135,11 +135,31 @@ test("第四位顾客加入后进入我的预约", () => {
   assert.match(reservation.data.team.reservationCode, /^\d{4}$/);
 });
 
+test("我的预约可以退出组队并通知管理员", () => {
+  const page = loadPage("pages/reservation/index.js");
+  page.onLoad();
+  page.onShow();
+  assert.equal(page.data.team.status, "SCHEDULED");
+  page.exitTeam();
+  assert.equal(page.data.team, null);
+  assert.ok(
+    store
+      .getAdminOverview()
+      .notifications.some((item) => item.type === "MEMBER_LEFT")
+  );
+  assert.ok(
+    calls.navigations.some(
+      (item) => item.type === "switchTab" && item.url === "/pages/teams/index"
+    )
+  );
+});
+
 test("管理端填写预约码、确认到店并选择包厢开台", () => {
   const page = loadPage("pages/admin/index.js");
   page.onLoad();
   page.onShow();
   assert.equal(page.data.rooms.length, 5);
+  assert.equal(page.data.notifications.length, 0);
 
   page.onCodeInput({ detail: { value: "6837" } });
   page.verifyCode();

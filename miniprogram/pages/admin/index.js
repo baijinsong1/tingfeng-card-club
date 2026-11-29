@@ -6,6 +6,8 @@ Page({
     statusBarHeight: 24,
     rooms: [],
     bookings: [],
+    notifications: [],
+    unreadCount: 0,
     counts: { available: 0, occupied: 0, pending: 0 },
     clock: "",
     warning: "",
@@ -43,6 +45,14 @@ Page({
       wx.navigateBack();
     } else {
       wx.switchTab({ url: "/pages/home/index" });
+    }
+  },
+
+  markNotificationsRead() {
+    try {
+      this.setData(store.markAdminNotificationsRead());
+    } catch (error) {
+      showError(error, "消息状态更新失败");
     }
   },
 

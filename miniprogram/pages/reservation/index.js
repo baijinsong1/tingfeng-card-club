@@ -53,6 +53,30 @@ Page({
     wx.switchTab({ url: "/pages/teams/index" });
   },
 
+  exitTeam() {
+    const team = this.data.team;
+    if (!team) return;
+    wx.showModal({
+      title: "退出组队",
+      content: "退出后会释放你的座位，并通知管理员。若队伍还有三人，将重新等待补位。",
+      confirmText: "确认退出",
+      confirmColor: "#BD512F",
+      success: (result) => {
+        if (!result.confirm) return;
+        try {
+          store.leaveTeam(team.id);
+          this.setData({ team: null });
+          wx.showToast({ title: "已退出并通知管理员", icon: "none" });
+          setTimeout(() => {
+            wx.switchTab({ url: "/pages/teams/index" });
+          }, 500);
+        } catch (error) {
+          showError(error, "退出组队失败");
+        }
+      }
+    });
+  },
+
   goHome() {
     wx.switchTab({ url: "/pages/home/index" });
   },

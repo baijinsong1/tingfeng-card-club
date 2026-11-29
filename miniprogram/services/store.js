@@ -170,6 +170,7 @@ function buildSeed() {
       makeRoom(5, ROOM_STATUS.OCCUPIED, new Date(now.getTime() + 200 * 60000).toISOString())
     ],
     teams: [firstTeam, secondTeam, thirdTeam, fourthTeam],
+    notifications: [],
     logs: []
   };
 }
@@ -188,6 +189,7 @@ function writeState(state) {
 function normalizeState(state) {
   const now = new Date();
   const next = clone(state);
+  next.notifications = Array.isArray(next.notifications) ? next.notifications : [];
   next.teams = (next.teams || []).map((team) => {
     if (team.status === TEAM_STATUS.RECRUITING && now >= new Date(team.joinDeadline)) {
       return { ...team, status: TEAM_STATUS.UNFORMED };
@@ -198,6 +200,17 @@ function normalizeState(state) {
     return team;
   });
   return next;
+}
+
+function notifyAdmin(state, notification) {
+  state.notifications = Array.isArray(state.notifications) ? state.notifications : [];
+  state.notifications.unshift({
+    id: `notice-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+    read: false,
+    createdAt: new Date().toISOString(),
+    ...notification
+  });
+  state.notifications = state.notifications.slice(0, 50);
 }
 
 function readState() {
@@ -401,6 +414,13 @@ function createTeam(startAt) {
     openedAt: ""
   };
   state.teams.push(team);
+  notifyAdmin(state, {
+    type: "TEAM_CREATED",
+    level: "info",
+    teamId: team.id,
+    title: "新的组队预约",
+    message: `${CURRENT_USER.name} 发起 ${date.formatDateText(team.startAt)} ${date.formatTime(team.startAt)} 的牌局，当前 1/4。`
+  });
   writeState(state);
   return decorateTeam(team);
 }
@@ -415,6 +435,16 @@ function joinTeam(teamId) {
     generateCode: () => generateReservationCode(codes)
   });
   state.teams[index] = updated;
+  const isFull = activeMembers(updated).length >= 4;
+  notifyAdmin(state, {
+    type: isFull ? "TEAM_FULL" : "MEMBER_JOINED",
+    level: isFull ? "success" : "info",
+    teamId: updated.id,
+    title: isFull ? "组队成功" : "新的预约",
+    message: isFull
+      ? `${updated.members[0].name} 的 ${date.formatTime(updated.startAt)} 牌局已满 4 人，预约码 ${updated.reservationCode}。`
+      : `${CURRENT_USER.name} 加入了 ${date.formatTime(updated.startAt)} 的牌局，当前 ${updated.members.length}/4。`
+  });
   writeState(state);
   return decorateTeam(updated);
 }
@@ -423,8 +453,26 @@ function leaveTeam(teamId) {
   const state = readState();
   const index = state.teams.findIndex((team) => team.id === teamId);
   if (index < 0) throw new Error("牌局不存在");
-  const updated = removeMember(state.teams[index], CURRENT_USER.id);
+  const current = state.teams[index];
+  if (![TEAM_STATUS.RECRUITING, TEAM_STATUS.SCHEDULED].includes(current.status)) {
+    throw new Error("当前状态不能退出，请联系管理员");
+  }
+  const previousCount = activeMembers(current).length;
+  const updated = removeMember(current, CURRENT_USER.id);
+  if (previousCount === 4 && activeMembers(updated).length === 3) {
+    const startAt = new Date(updated.startAt).getTime();
+    const extendedDeadline = Math.min(startAt, Date.now() + 15 * 60000);
+    updated.status = TEAM_STATUS.RECRUITING;
+    updated.joinDeadline = new Date(extendedDeadline).toISOString();
+  }
   state.teams[index] = updated;
+  notifyAdmin(state, {
+    type: "MEMBER_LEFT",
+    level: "warning",
+    teamId: updated.id,
+    title: "顾客退出组队",
+    message: `${CURRENT_USER.name} 退出了 ${date.formatTime(updated.startAt)} 的牌局，当前 ${activeMembers(updated).length}/4，请及时跟进补位。`
+  });
   writeState(state);
   return decorateTeam(updated);
 }
@@ -442,9 +490,15 @@ function getAdminOverview(selectedDateKey) {
   const availableCount = rooms.filter((room) => room.status === ROOM_STATUS.AVAILABLE).length;
   const pendingCount = bookings.filter((team) => [TEAM_STATUS.SCHEDULED, TEAM_STATUS.ARRIVED, TEAM_STATUS.NO_SHOW].includes(team.status)).length;
   const occupiedCount = rooms.filter((room) => room.status === ROOM_STATUS.OCCUPIED).length;
+  const notifications = (state.notifications || []).map((item) => ({
+    ...item,
+    timeLabel: date.formatTime(item.createdAt)
+  }));
   return {
     rooms,
     bookings,
+    notifications,
+    unreadCount: notifications.filter((item) => !item.read).length,
     counts: {
       available: availableCount,
       occupied: occupiedCount,
@@ -453,6 +507,16 @@ function getAdminOverview(selectedDateKey) {
     clock: date.formatClock(new Date()),
     warning: pendingCount > availableCount ? `当前待到店 ${pendingCount} 组，空闲包厢 ${availableCount} 间，请提前协调。` : ""
   };
+}
+
+function markAdminNotificationsRead() {
+  const state = readState();
+  state.notifications = (state.notifications || []).map((item) => ({
+    ...item,
+    read: true
+  }));
+  writeState(state);
+  return getAdminOverview();
 }
 
 function findByReservationCode(code) {
@@ -548,5 +612,6 @@ module.exports = {
   findByReservationCode,
   confirmArrival,
   openTeamInRoom,
-  setRoomStatus
+  setRoomStatus,
+  markAdminNotificationsRead
 };
