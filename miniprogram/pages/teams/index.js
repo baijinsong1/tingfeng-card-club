@@ -10,6 +10,7 @@ Page({
     selectedDateKey: "",
     dateLabel: "今天",
     teams: [],
+    activeTable: null,
     createPanelVisible: false,
     createDateKey: "",
     createDateLabel: "",
@@ -54,6 +55,13 @@ Page({
   },
 
   openCreatePanel() {
+    if (this.data.activeTable) {
+      wx.showToast({
+        title: "当前牌局进行中，结束后可再次预约",
+        icon: "none"
+      });
+      return;
+    }
     const options = date.getDateOptions(config.business.bookingDays);
     const selected = options.find((item) => item.key === this.data.selectedDateKey) || options[0];
     this.setData({

@@ -41,6 +41,10 @@
     <text class="rule-note__copy">组队不锁定包厢。到店后向管理员出示预约码，由现场安排包厢。</text>
   </view>
 
+  <view wx:if="{{activeTable && !team.isMine}}" class="active-table-tip">
+    你当前有已{{activeTable.statusLabel}}的牌局，结束后才能加入新牌局。
+  </view>
+
   <button class="share-row" open-type="share">
     <text>邀请好友加入</text>
     <text>›</text>
@@ -48,7 +52,14 @@
 
   <view class="detail-bottom">
     <button
-      wx:if="{{team.isRecruiting && !team.isMine}}"
+      wx:if="{{team.isRecruiting && !team.isMine && activeTable}}"
+      class="primary-button is-disabled"
+      disabled
+    >
+      <text class="primary-button__label">当前牌局进行中</text>
+    </button>
+    <button
+      wx:elif="{{team.isRecruiting && !team.isMine}}"
       class="primary-button"
       bindtap="joinTeam"
       loading="{{joining}}"

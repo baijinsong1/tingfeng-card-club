@@ -14,10 +14,10 @@
     <text class="home-intro__copy">选一个时间，四个人成团。到店出示预约码即可。</text>
   </view>
 
-  <button class="primary-action" bindtap="goTeams">
+  <button class="primary-action {{bookingBlocked ? 'is-blocked' : ''}}" bindtap="startBooking">
     <view class="primary-action__copy">
-      <text class="primary-action__title">找人组队</text>
-      <text class="primary-action__subtitle">选择开始时间 · 还差几人一眼看清</text>
+      <text class="primary-action__title">{{bookingTitle}}</text>
+      <text class="primary-action__subtitle">{{bookingSubtitle}}</text>
     </view>
     <text class="primary-action__arrow">›</text>
   </button>

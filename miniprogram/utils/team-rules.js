@@ -5,7 +5,8 @@ const TEAM_STATUS = {
   OPEN: "OPEN",
   CANCELLED: "CANCELLED",
   UNFORMED: "UNFORMED",
-  NO_SHOW: "NO_SHOW"
+  NO_SHOW: "NO_SHOW",
+  CLOSED: "CLOSED"
 };
 
 const STATUS_LABELS = {
@@ -15,7 +16,8 @@ const STATUS_LABELS = {
   OPEN: "已开台",
   CANCELLED: "已取消",
   UNFORMED: "未成团",
-  NO_SHOW: "未到店"
+  NO_SHOW: "未到店",
+  CLOSED: "已结束"
 };
 
 const ROOM_STATUS = {
@@ -37,6 +39,14 @@ function remainingSeats(team) {
 
 function hasMember(team, userId) {
   return activeMembers(team).some((member) => member.id === userId);
+}
+
+function findActiveTable(teams, userId) {
+  return (teams || []).find(
+    (team) =>
+      hasMember(team, userId) &&
+      [TEAM_STATUS.ARRIVED, TEAM_STATUS.OPEN].includes(team.status)
+  );
 }
 
 function canJoinTeam(team, userId, now = new Date()) {
@@ -71,7 +81,7 @@ function addMember(team, member, options = {}) {
 }
 
 function removeMember(team, userId, now = new Date()) {
-  if ([TEAM_STATUS.OPEN, TEAM_STATUS.CANCELLED, TEAM_STATUS.UNFORMED].includes(team.status)) {
+  if ([TEAM_STATUS.OPEN, TEAM_STATUS.CLOSED, TEAM_STATUS.CANCELLED, TEAM_STATUS.UNFORMED].includes(team.status)) {
     const error = new Error("当前牌局不可退出");
     error.code = "LEAVE_REJECTED";
     throw error;
@@ -125,6 +135,7 @@ module.exports = {
   seatCount,
   remainingSeats,
   hasMember,
+  findActiveTable,
   canJoinTeam,
   addMember,
   removeMember,

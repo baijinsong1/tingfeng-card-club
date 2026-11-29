@@ -86,6 +86,15 @@
   font-size: 48rpx;
 }
 
+.primary-action.is-blocked {
+  color: #5f665f;
+  background: #dfe5e1;
+}
+
+.primary-action.is-blocked .primary-action__subtitle {
+  color: #7b817c;
+}
+
 .my-booking {
   display: flex !important;
   width: 100% !important;

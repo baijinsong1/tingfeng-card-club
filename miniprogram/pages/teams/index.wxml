@@ -28,6 +28,10 @@
     <text class="teams-summary__copy">点开牌局查看成员，还缺几人一目了然</text>
   </view>
 
+  <view wx:if="{{activeTable}}" class="active-table-tip">
+    当前 {{activeTable.timeLabel}} 牌局已{{activeTable.statusLabel}}，结束后才能预约新牌局。
+  </view>
+
   <view wx:if="{{teams.length}}" class="team-list">
     <button
       wx:for="{{teams}}"

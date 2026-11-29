@@ -92,11 +92,39 @@ test("用户退出已预约牌局后释放座位并通知管理员", () => {
 });
 
 test("四人成团时通知管理员组队成功", () => {
-  const recruiting = store
-    .getTeams()
-    .teams.find((team) => team.isRecruiting && team.remaining === 1);
+  const options = store.getTeams().dateOptions;
+  const recruiting = options
+    .flatMap((option) => store.getTeams(option.key).teams)
+    .find((team) => team.isRecruiting && team.remaining === 1);
   assert.ok(recruiting);
   store.joinTeam(recruiting.id);
   const admin = store.getAdminOverview();
   assert.ok(admin.notifications.some((item) => item.type === "TEAM_FULL"));
+});
+
+test("已开台用户不能创建或加入其他牌局，散场后恢复预约", () => {
+  const myTeam = store.getMyReservation().team;
+  store.confirmArrival(myTeam.id);
+  store.openTeamInRoom(myTeam.id, "2");
+
+  const futureStart = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
+  assert.throws(
+    () => store.createTeam(futureStart),
+    /已到店或已开台/
+  );
+
+  const options = store.getTeams().dateOptions;
+  const recruiting = options
+    .flatMap((option) => store.getTeams(option.key).teams)
+    .find((team) => team.isRecruiting && !team.isMine);
+  if (recruiting) {
+    assert.throws(
+      () => store.joinTeam(recruiting.id),
+      /已到店或已开台/
+    );
+  }
+
+  store.setRoomStatus("2", "AVAILABLE");
+  const created = store.createTeam(futureStart);
+  assert.equal(created.status, TEAM_STATUS.RECRUITING);
 });

@@ -7,6 +7,7 @@ const {
   seatCount,
   remainingSeats,
   hasMember,
+  findActiveTable,
   addMember,
   removeMember,
   generateReservationCode,
@@ -343,12 +344,14 @@ function getTeams(selectedDateKey) {
     .filter((team) => date.formatDateKey(team.startAt) === currentDateKey)
     .filter((team) => visibleStatuses.includes(team.status))
     .map(decorateTeam);
+  const activeTable = findActiveTable(state.teams, CURRENT_USER.id);
   return {
     dateOptions: options.map((item) => ({
       ...item,
       active: item.key === currentDateKey
     })),
     teams,
+    activeTable: activeTable ? decorateTeam(activeTable) : null,
     dateLabel: options.find((item) => item.key === currentDateKey)?.weekday || "今天"
   };
 }
@@ -369,9 +372,17 @@ function getMyTeamRaw(state) {
 function getTeam(teamId) {
   const state = readState();
   const team = teamId ? getTeamRaw(state, teamId) : getMyTeamRaw(state);
-  if (!team) return { team: null, currentUser: state.currentUser };
+  const activeTable = findActiveTable(state.teams, CURRENT_USER.id);
+  if (!team) {
+    return {
+      team: null,
+      activeTable: activeTable ? decorateTeam(activeTable) : null,
+      currentUser: state.currentUser
+    };
+  }
   return {
     team: decorateTeam(team),
+    activeTable: activeTable ? decorateTeam(activeTable) : null,
     currentUser: state.currentUser
   };
 }
@@ -385,6 +396,24 @@ function getMyReservation() {
   };
 }
 
+function assertCanBook(state, userId, startAt, excludeTeamId = "") {
+  const activeTable = findActiveTable(state.teams, userId);
+  if (activeTable) {
+    throw new Error("你当前有已到店或已开台的牌局，结束后才能再次预约");
+  }
+  const startTime = new Date(startAt).getTime();
+  const sameTimeTeam = state.teams.find(
+    (team) =>
+      team.id !== excludeTeamId &&
+      hasMember(team, userId) &&
+      ![TEAM_STATUS.CANCELLED, TEAM_STATUS.UNFORMED, TEAM_STATUS.CLOSED].includes(team.status) &&
+      Math.abs(new Date(team.startAt).getTime() - startTime) < 60000
+  );
+  if (sameTimeTeam) {
+    throw new Error("你在该时段已有牌局");
+  }
+}
+
 function createTeam(startAt) {
   const state = readState();
   const start = new Date(startAt);
@@ -393,13 +422,7 @@ function createTeam(startAt) {
   if (start.getTime() < Date.now() + config.business.minimumLeadMinutes * 60000) {
     throw new Error("请选择至少30分钟后的时段");
   }
-  const sameTimeTeam = state.teams.find(
-    (team) =>
-      hasMember(team, CURRENT_USER.id) &&
-      Math.abs(new Date(team.startAt).getTime() - start.getTime()) < 60000 &&
-      ![TEAM_STATUS.CANCELLED, TEAM_STATUS.UNFORMED].includes(team.status)
-  );
-  if (sameTimeTeam) throw new Error("你在该时段已有牌局");
+  assertCanBook(state, CURRENT_USER.id, start);
 
   const team = {
     id: `team-${Date.now()}`,
@@ -430,6 +453,7 @@ function joinTeam(teamId) {
   const index = state.teams.findIndex((team) => team.id === teamId);
   if (index < 0) throw new Error("牌局不存在");
   const team = state.teams[index];
+  assertCanBook(state, CURRENT_USER.id, team.startAt, team.id);
   const codes = state.teams.map((item) => item.reservationCode);
   const updated = addMember(team, CURRENT_USER, {
     generateCode: () => generateReservationCode(codes)
@@ -587,10 +611,18 @@ function setRoomStatus(roomId, status) {
   const room = state.rooms.find((item) => String(item.id) === String(roomId));
   if (!room) throw new Error("包厢不存在");
   if (!Object.values(ROOM_STATUS).includes(status)) throw new Error("无效的包厢状态");
+  const currentTeamId = room.currentTeamId;
   room.status = status;
   room.currentTeamId = status === ROOM_STATUS.AVAILABLE ? "" : room.currentTeamId;
   room.endsAt = status === ROOM_STATUS.AVAILABLE ? null : room.endsAt;
   room.updatedAt = new Date().toISOString();
+  if (status === ROOM_STATUS.AVAILABLE && currentTeamId) {
+    const team = state.teams.find((item) => item.id === currentTeamId);
+    if (team && team.status === TEAM_STATUS.OPEN) {
+      team.status = TEAM_STATUS.CLOSED;
+      team.closedAt = new Date().toISOString();
+    }
+  }
   writeState(state);
   return getAdminOverview(date.formatDateKey(new Date()));
 }

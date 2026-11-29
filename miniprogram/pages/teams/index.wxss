@@ -56,6 +56,16 @@
   font-size: 22rpx;
 }
 
+.active-table-tip {
+  margin-bottom: 18rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 18rpx;
+  color: #a95d2f;
+  font-size: 22rpx;
+  line-height: 1.5;
+  background: #fff1e8;
+}
+
 .team-list {
   display: flex;
   flex-direction: column;

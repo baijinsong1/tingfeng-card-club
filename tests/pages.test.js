@@ -99,6 +99,11 @@ test("组队页可切换日期并打开牌局", () => {
   const page = loadPage("pages/teams/index.js");
   page.onLoad();
   page.onShow();
+  if (!page.data.teams.length) {
+    page.changeDate({
+      currentTarget: { dataset: { key: page.data.dateOptions[1].key } }
+    });
+  }
   assert.ok(page.data.teams.length >= 1);
   const nextDate = page.data.dateOptions[1];
   page.changeDate({ currentTarget: { dataset: { key: nextDate.key } } });
@@ -118,8 +123,10 @@ test("组队页可以用快捷面板创建无包厢牌局", () => {
 });
 
 test("第四位顾客加入后进入我的预约", () => {
-  const teams = store.getTeams();
-  const recruiting = teams.teams.find((team) => team.isRecruiting && team.remaining === 1);
+  const options = store.getTeams().dateOptions;
+  const recruiting = options
+    .flatMap((option) => store.getTeams(option.key).teams)
+    .find((team) => team.isRecruiting && team.remaining === 1);
   assert.ok(recruiting);
   const page = loadPage("pages/detail/index.js");
   page.onLoad({ id: recruiting.id });
@@ -152,6 +159,27 @@ test("我的预约可以退出组队并通知管理员", () => {
       (item) => item.type === "switchTab" && item.url === "/pages/teams/index"
     )
   );
+});
+
+test("已开台用户在首页和组队页都被阻止再次预约", () => {
+  const myTeam = store.getMyReservation().team;
+  store.confirmArrival(myTeam.id);
+  store.openTeamInRoom(myTeam.id, "2");
+
+  const home = loadPage("pages/home/index.js");
+  home.onLoad();
+  home.onShow();
+  assert.equal(home.data.bookingBlocked, true);
+  const navigationCount = calls.navigations.length;
+  home.startBooking();
+  assert.equal(calls.navigations.length, navigationCount);
+
+  const teams = loadPage("pages/teams/index.js");
+  teams.onLoad();
+  teams.onShow();
+  assert.ok(teams.data.activeTable);
+  teams.openCreatePanel();
+  assert.equal(teams.data.createPanelVisible, false);
 });
 
 test("管理端填写预约码、确认到店并选择包厢开台", () => {

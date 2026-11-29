@@ -8,7 +8,10 @@ Page({
     availableCount: 0,
     myTeam: null,
     updatedAt: "",
-    loading: true
+    loading: true,
+    bookingBlocked: false,
+    bookingTitle: "找人组队",
+    bookingSubtitle: "选择开始时间 · 还差几人一眼看清"
   },
 
   onLoad() {
@@ -28,9 +31,13 @@ Page({
   refresh() {
     try {
       const data = store.refreshHomeData();
+      const blocked = Boolean(data.myTeam && (data.myTeam.isArrived || data.myTeam.isOpen));
       this.setData({
         ...data,
-        loading: false
+        loading: false,
+        bookingBlocked: blocked,
+        bookingTitle: blocked ? "当前牌局进行中" : "找人组队",
+        bookingSubtitle: blocked ? "结束后可再次预约" : "选择开始时间 · 还差几人一眼看清"
       });
     } catch (error) {
       this.setData({ loading: false });
@@ -45,7 +52,7 @@ Page({
       title: `${room.name} · ${room.statusLabel}`,
       content:
         room.status === "AVAILABLE"
-          ? config.copy.roomStatusTip
+          ? "组队预约不指定房间，到店后由管理员根据现场房态协调。"
           : room.endsAtLabel
             ? `包厢正在使用，预计 ${room.endsAtLabel} 结束。`
             : "包厢正在使用，请选择其他包厢或发起组队预约。",
@@ -57,6 +64,17 @@ Page({
 
   goTeams() {
     wx.switchTab({ url: "/pages/teams/index" });
+  },
+
+  startBooking() {
+    if (this.data.bookingBlocked) {
+      wx.showToast({
+        title: "当前牌局进行中，结束后可再次预约",
+        icon: "none"
+      });
+      return;
+    }
+    this.goTeams();
   },
 
   goMyTeam() {

@@ -6,6 +6,7 @@ Page({
     statusBarHeight: 24,
     teamId: "",
     team: null,
+    activeTable: null,
     loading: true,
     joining: false
   },
@@ -27,6 +28,7 @@ Page({
       const result = store.getTeam(this.data.teamId);
       this.setData({
         team: result.team,
+        activeTable: result.activeTable,
         teamId: result.team ? result.team.id : "",
         loading: false
       });
@@ -47,6 +49,13 @@ Page({
 
   joinTeam() {
     if (this.data.joining || !this.data.team) return;
+    if (this.data.activeTable) {
+      wx.showToast({
+        title: "当前牌局进行中，结束后可再次预约",
+        icon: "none"
+      });
+      return;
+    }
     if (!this.data.team.isRecruiting) return;
     this.setData({ joining: true });
     try {
