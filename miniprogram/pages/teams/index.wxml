@@ -1,109 +1,132 @@
 <view class="teams-page">
   <view class="safe-top" style="height: {{statusBarHeight}}px;"></view>
 
-  <view class="page-header teams-header">
-    <button class="round-button" bindtap="goHome" aria-label="返回首页">
-      <text>‹</text>
-    </button>
+  <view class="page-header">
+    <button class="round-button" bindtap="goHome" aria-label="返回首页">‹</button>
     <view class="page-header__copy">
-      <text class="page-header__eyebrow">BOOK A TABLE</text>
+      <text class="page-header__eyebrow">在线组队</text>
       <text class="page-header__title">组队预约</text>
     </view>
-    <button class="round-button" bindtap="goCreate" aria-label="发起组队">
-      <text>＋</text>
-    </button>
+    <button class="round-button" bindtap="openCreatePanel" aria-label="发起组队">＋</button>
   </view>
 
-  <view class="date-strip">
+  <view class="date-tabs">
     <button
       wx:for="{{dateOptions}}"
       wx:key="key"
-      class="date-chip {{item.active ? 'is-active' : ''}}"
+      class="date-tab {{item.active ? 'is-active' : ''}}"
       data-key="{{item.key}}"
       bindtap="changeDate"
     >
-      <text class="date-chip__weekday">{{item.weekday}}</text>
-      <text class="date-chip__date">{{item.short}}</text>
-    </button>
-    <button class="date-chip date-chip--more" bindtap="goCreate">
-      <text class="date-chip__weekday">发起</text>
-      <text class="date-chip__plus">＋</text>
+      <text class="date-tab__label">{{item.weekday}}</text>
+      <text class="date-tab__date">{{item.short}}</text>
     </button>
   </view>
 
-  <view class="list-title">
-    <view>
-      <text class="list-title__heading brand-serif">{{dateLabel}}可加入</text>
-      <text class="list-title__meta">{{teams.length}} 场牌局可查看</text>
-    </view>
-    <view class="live-pill">
-      <view class="status-dot"></view>
-      <text>实时</text>
-    </view>
+  <view class="teams-summary">
+    <text class="teams-summary__title">{{dateLabel}}的牌局</text>
+    <text class="teams-summary__copy">点开牌局查看成员，还缺几人一目了然</text>
   </view>
 
-  <view wx:if="{{teams.length}}" class="team-timeline">
+  <view wx:if="{{teams.length}}" class="team-list">
     <button
       wx:for="{{teams}}"
       wx:key="id"
-      class="team-row {{item.isFull ? 'is-full' : ''}}"
+      class="team-card {{item.isFull ? 'is-full' : ''}}"
       data-id="{{item.id}}"
       bindtap="openTeam"
     >
-      <view class="team-time">
-        <text class="team-time__clock brand-serif">{{item.timeLabel}}</text>
-        <text class="team-time__note">
-          {{item.isRecruiting ? '还差 ' + item.remaining + ' 人' : item.statusLabel}}
-        </text>
+      <view class="team-card__time">
+        <text class="team-card__clock">{{item.timeLabel}}</text>
+        <text class="team-card__status">{{item.isRecruiting ? '还差 ' + item.remaining + ' 人' : item.statusLabel}}</text>
       </view>
-      <view class="timeline-node"><view></view></view>
-      <view class="team-card">
-        <view class="team-card__meta">
-          <text>队长 · {{item.members[0].name}}</text>
-          <text wx:if="{{item.isRecruiting}}">{{item.joinDeadlineLabel}} 截止</text>
-          <text wx:else>{{item.reservationCode ? '预约 ' + item.reservationCode : item.statusLabel}}</text>
+      <view class="team-card__body">
+        <view class="team-card__top">
+          <text class="team-card__captain">{{item.members[0].name}} 发起的牌局</text>
+          <text class="team-card__count">{{item.count}}/4</text>
         </view>
-        <view class="team-card__seats">
-          <view class="seat-dots">
-            <view
-              wx:for="{{item.seatDots}}"
-              wx:for-item="seat"
-              wx:key="index"
-              class="seat-dot {{seat.filled ? 'is-filled' : ''}}"
-            ></view>
-          </view>
-          <text class="team-card__count brand-serif">{{item.count}} / 4</text>
+        <view class="team-card__progress">
+          <view
+            wx:for="{{item.seatDots}}"
+            wx:for-item="seat"
+            wx:key="index"
+            class="seat-dot {{seat.filled ? 'is-filled' : ''}}"
+          ></view>
         </view>
-        <view class="team-card__foot">
-          <view class="team-card__state">
-            <text class="tiny-mark">{{item.isRecruiting ? '时' : '成'}}</text>
-            <text>{{item.isRecruiting ? '今晚开场' : item.statusLabel}}</text>
-          </view>
-          <view class="team-card__cta">
-            <text>{{item.ctaLabel}}</text>
-            <text>›</text>
-          </view>
+        <view class="team-card__bottom">
+          <text>{{item.isRecruiting ? item.joinDeadlineLabel + ' 截止报名' : '预约码 ' + item.reservationCode}}</text>
+          <text class="team-card__action">{{item.ctaLabel}} ›</text>
         </view>
       </view>
     </button>
   </view>
 
-  <view wx:else class="empty-state team-empty">
+  <view wx:else class="empty-state">
     <view class="empty-state__mark">局</view>
-    <text class="empty-state__title">这一天空着</text>
-    <text class="empty-state__copy">还没有牌局。选一个开始时间，发起今晚的第一桌。</text>
+    <text class="empty-state__title">这一天还没有牌局</text>
+    <text class="empty-state__copy">你可以选择开始时间，成为第一个发起人。</text>
   </view>
 
-  <view class="booking-note">
-    <view class="booking-note__icon">门</view>
-    <text>组队不锁定包厢。四人成团后，请在开始时间前到店，由管理员协调房间。</text>
-  </view>
+  <view class="simple-tip">组队只代表人员凑齐，具体包厢由管理员到店后安排。</view>
 
   <view class="teams-bottom-action">
-    <button class="primary-button" bindtap="goCreate">
+    <button class="primary-button" bindtap="openCreatePanel">
       <text class="primary-button__label">发起组队</text>
       <text class="primary-button__meta">选择开始时间</text>
       <text class="primary-button__chevron">›</text>
+    </button>
+  </view>
+</view>
+
+<view wx:if="{{createPanelVisible}}" class="create-layer">
+  <view class="create-mask" bindtap="closeCreatePanel"></view>
+  <view class="create-sheet" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="create-sheet__head">
+      <text class="create-sheet__title">发起组队</text>
+      <button class="sheet-close" bindtap="closeCreatePanel">×</button>
+    </view>
+
+    <text class="field-label">选择日期</text>
+    <view class="create-dates">
+      <button
+        wx:for="{{createDateOptions}}"
+        wx:key="key"
+        class="create-date {{item.active ? 'is-active' : ''}}"
+        data-key="{{item.key}}"
+        bindtap="selectCreateDate"
+      >
+        <text>{{item.weekday}}</text>
+        <text>{{item.short}}</text>
+      </button>
+    </view>
+
+    <view class="field-row">
+      <text class="field-label">选择开始时间</text>
+      <text class="field-note">每 30 分钟一个时段</text>
+    </view>
+    <view wx:if="{{createTimeSlots.length}}" class="create-times">
+      <button
+        wx:for="{{createTimeSlots}}"
+        wx:key="value"
+        class="create-time {{item.selected ? 'is-selected' : ''}}"
+        data-value="{{item.value}}"
+        bindtap="selectCreateTime"
+      >
+        {{item.value}}
+      </button>
+    </view>
+    <view wx:else class="no-time">当天没有可预约时间，请选择其他日期。</view>
+
+    <view class="create-rule">
+      <text>四人成团</text>
+      <text>请在开始时间前到店</text>
+      <text>包厢由管理员现场安排</text>
+    </view>
+
+    <button class="primary-button create-confirm" bindtap="createTeam" loading="{{creating}}">
+      <text class="primary-button__label">{{creating ? '正在创建' : '确认发起组队'}}</text>
+      <text class="primary-button__meta">{{createDateLabel}} {{createTime}}</text>
     </button>
   </view>
 </view>

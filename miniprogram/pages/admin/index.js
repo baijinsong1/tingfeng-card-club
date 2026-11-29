@@ -9,7 +9,6 @@ Page({
     counts: { available: 0, occupied: 0, pending: 0 },
     clock: "",
     warning: "",
-    sheetVisible: false,
     verificationCode: "",
     verificationError: "",
     verificationTeam: null,
@@ -22,8 +21,8 @@ Page({
   onLoad() {
     this.setData({ statusBarHeight: getLayoutMetrics().statusBarHeight });
     wx.setNavigationBarColor({
-      frontColor: "#ffffff",
-      backgroundColor: "#071d19"
+      frontColor: "#000000",
+      backgroundColor: "#F5F7F4"
     });
   },
 
@@ -40,50 +39,28 @@ Page({
   },
 
   goBack() {
-    const pages = getCurrentPages();
-    if (pages.length > 1) {
+    if (getCurrentPages().length > 1) {
       wx.navigateBack();
     } else {
       wx.switchTab({ url: "/pages/home/index" });
     }
   },
 
-  noop() {},
-
-  openVerification(event) {
-    const code = event && event.currentTarget && event.currentTarget.dataset
-      ? event.currentTarget.dataset.code || ""
-      : "";
-    this.setData({
-      sheetVisible: true,
-      verificationCode: code,
-      verificationError: "",
-      verificationTeam: null,
-      availableRooms: [],
-      selectedRoomId: ""
-    });
-    if (code) {
-      setTimeout(() => this.verifyCode(), 120);
-    }
-  },
-
-  closeVerification() {
-    this.setData({
-      sheetVisible: false,
-      verificationCode: "",
-      verificationError: "",
-      verificationTeam: null,
-      availableRooms: [],
-      selectedRoomId: ""
-    });
-  },
-
   onCodeInput(event) {
-    const code = String(event.detail.value || "").replace(/\D/g, "").slice(0, 4);
     this.setData({
-      verificationCode: code,
-      verificationError: ""
+      verificationCode: String(event.detail.value || "").replace(/\D/g, "").slice(0, 4),
+      verificationError: "",
+      verificationTeam: null
     });
+  },
+
+  fillCode(event) {
+    this.setData({
+      verificationCode: event.currentTarget.dataset.code || "",
+      verificationError: "",
+      verificationTeam: null
+    });
+    wx.showToast({ title: "预约码已填入", icon: "none" });
   },
 
   verifyCode() {
@@ -100,6 +77,7 @@ Page({
     } catch (error) {
       this.setData({
         verifying: false,
+        verificationTeam: null,
         verificationError: error.message
       });
     }
@@ -109,10 +87,7 @@ Page({
     if (!this.data.verificationTeam) return;
     try {
       const team = store.confirmArrival(this.data.verificationTeam.id);
-      this.setData({
-        verificationTeam: team,
-        verificationError: ""
-      });
+      this.setData({ verificationTeam: team });
       wx.showToast({ title: "已确认到店", icon: "success" });
       this.loadOverview();
     } catch (error) {
@@ -125,10 +100,9 @@ Page({
   },
 
   confirmOpen() {
-    if (this.data.confirmingOpen) return;
-    if (!this.data.verificationTeam) return;
+    if (this.data.confirmingOpen || !this.data.verificationTeam) return;
     if (!this.data.selectedRoomId) {
-      wx.showToast({ title: "请先选择未开台包厢", icon: "none" });
+      wx.showToast({ title: "请选择空闲包厢", icon: "none" });
       return;
     }
     this.setData({ confirmingOpen: true });
@@ -140,12 +114,10 @@ Page({
       const result = store.openTeamInRoom(team.id, this.data.selectedRoomId);
       this.setData({
         verificationTeam: result.team,
-        confirmingOpen: false,
-        verificationError: ""
+        confirmingOpen: false
       });
       wx.showToast({ title: `${result.room.name}已开台`, icon: "success" });
       this.loadOverview();
-      setTimeout(() => this.closeVerification(), 900);
     } catch (error) {
       this.setData({ confirmingOpen: false });
       showError(error, "开台失败");
@@ -157,20 +129,18 @@ Page({
     const room = this.data.rooms.find((item) => String(item.id) === String(id));
     if (!room) return;
     const nextStatus = room.status === "AVAILABLE" ? "OCCUPIED" : "AVAILABLE";
-    const nextLabel = nextStatus === "AVAILABLE" ? "未开台" : "已开台";
     wx.showModal({
-      title: "调整包厢状态",
-      content: `确认将 ${room.name} 设为“${nextLabel}”吗？`,
-      confirmText: "确认调整",
-      confirmColor: "#123B34",
+      title: "修改包厢状态",
+      content: `确认将 ${room.name} 设为“${nextStatus === "AVAILABLE" ? "未开台" : "已开台"}”吗？`,
+      confirmText: "确认",
+      confirmColor: "#176B56",
       success: (result) => {
         if (!result.confirm) return;
         try {
-          const overview = store.setRoomStatus(id, nextStatus);
-          this.setData(overview);
-          wx.showToast({ title: "包厢状态已更新", icon: "success" });
+          this.setData(store.setRoomStatus(id, nextStatus));
+          wx.showToast({ title: "已更新", icon: "success" });
         } catch (error) {
-          showError(error, "状态更新失败");
+          showError(error, "更新失败");
         }
       }
     });

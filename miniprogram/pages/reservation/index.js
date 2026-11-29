@@ -1,3 +1,4 @@
+const config = require("../../config/index");
 const store = require("../../services/store");
 const { getLayoutMetrics, syncTabBar, showError } = require("../../utils/ui");
 
@@ -5,7 +6,8 @@ Page({
   data: {
     statusBarHeight: 24,
     team: null,
-    loading: true
+    loading: true,
+    adminEntryEnabled: config.features.adminEntryEnabled
   },
 
   onLoad() {
@@ -53,6 +55,10 @@ Page({
 
   goHome() {
     wx.switchTab({ url: "/pages/home/index" });
+  },
+
+  goAdmin() {
+    wx.navigateTo({ url: "/pages/admin/index" });
   },
 
   onPullDownRefresh() {

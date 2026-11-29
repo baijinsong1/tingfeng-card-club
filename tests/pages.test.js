@@ -105,14 +105,16 @@ test("组队页可切换日期并打开牌局", () => {
   assert.equal(page.data.selectedDateKey, nextDate.key);
 });
 
-test("创建页可以选择时间并生成无包厢牌局", () => {
-  const page = loadPage("pages/create/index.js");
+test("组队页可以用快捷面板创建无包厢牌局", () => {
+  const page = loadPage("pages/teams/index.js");
   page.onLoad();
-  assert.ok(page.data.timeSlots.length > 0);
-  assert.ok(page.data.selectedTime);
+  page.onShow();
+  page.openCreatePanel();
+  assert.equal(page.data.createPanelVisible, true);
+  assert.ok(page.data.createTimeSlots.length > 0);
+  assert.ok(page.data.createTime);
   page.createTeam();
-  assert.ok(calls.toasts.some((item) => item.title === "牌局已发起"));
-  assert.ok(calls.navigations.some((item) => item.type === "redirectTo" && item.url.includes("/pages/detail/index")));
+  assert.ok(calls.navigations.some((item) => item.type === "navigateTo" && item.url.includes("/pages/detail/index")));
 });
 
 test("第四位顾客加入后进入我的预约", () => {
@@ -139,7 +141,6 @@ test("管理端填写预约码、确认到店并选择包厢开台", () => {
   page.onShow();
   assert.equal(page.data.rooms.length, 5);
 
-  page.openVerification();
   page.onCodeInput({ detail: { value: "6837" } });
   page.verifyCode();
   assert.equal(page.data.verificationTeam.reservationCode, "6837");

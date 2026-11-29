@@ -2,7 +2,6 @@
   "pages": [
     "pages/home/index",
     "pages/teams/index",
-    "pages/create/index",
     "pages/detail/index",
     "pages/reservation/index",
     "pages/admin/index"

@@ -16,7 +16,7 @@ function getLayoutMetrics() {
 function syncTabBar(page, selected) {
   if (page && typeof page.getTabBar === "function") {
     const tabBar = page.getTabBar();
-    if (tabBar) tabBar.setData({ selected });
+    if (tabBar) tabBar.setData({ selected, hidden: false });
   }
 }
 

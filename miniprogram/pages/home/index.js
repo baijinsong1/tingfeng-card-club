@@ -1,4 +1,3 @@
-const config = require("../../config/index");
 const store = require("../../services/store");
 const { getLayoutMetrics, syncTabBar, showError } = require("../../utils/ui");
 
@@ -9,7 +8,6 @@ Page({
     availableCount: 0,
     myTeam: null,
     updatedAt: "",
-    adminEntryEnabled: config.features.adminEntryEnabled,
     loading: true
   },
 
@@ -69,11 +67,6 @@ Page({
       return;
     }
     wx.navigateTo({ url: `/pages/detail/index?id=${team.id}` });
-  },
-
-  goAdmin() {
-    if (!config.features.adminEntryEnabled) return;
-    wx.navigateTo({ url: "/pages/admin/index" });
   },
 
   onPullDownRefresh() {

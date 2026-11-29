@@ -1,6 +1,7 @@
 Component({
   data: {
     selected: 0,
+    hidden: false,
     items: [
       { pagePath: "/pages/home/index", text: "首页", icon: "home" },
       { pagePath: "/pages/teams/index", text: "组队", icon: "users" },

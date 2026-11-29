@@ -1,66 +1,49 @@
-<view class="detail-page" wx:if="{{team}}">
+<view wx:if="{{team}}" class="detail-page">
   <view class="safe-top" style="height: {{statusBarHeight}}px;"></view>
 
-  <view class="page-header detail-header">
-    <button class="round-button" bindtap="goBack" aria-label="返回">
-      <text>‹</text>
-    </button>
+  <view class="page-header">
+    <button class="round-button" bindtap="goBack" aria-label="返回">‹</button>
     <view class="page-header__copy">
-      <text class="page-header__eyebrow">OPEN SEAT</text>
-      <text class="page-header__title">牌局详情</text>
+      <text class="page-header__eyebrow">牌局信息</text>
+      <text class="page-header__title">组队详情</text>
     </view>
-    <button class="round-button" open-type="share" aria-label="邀请好友">
-      <text class="share-mark">分</text>
-    </button>
+    <button class="round-button" open-type="share" aria-label="邀请好友">分享</button>
   </view>
 
-  <view class="detail-hero">
-    <text class="detail-date">{{team.dateLabel}}</text>
-    <text class="detail-clock brand-serif">{{team.timeLabel}}</text>
-    <text class="detail-note">今晚开场 · 请在开始时间前到店</text>
-    <view class="detail-status">
+  <view class="time-card">
+    <text class="time-card__date">{{team.dateLabel}}</text>
+    <text class="time-card__clock">{{team.timeLabel}}</text>
+    <view class="time-card__status">
       <view class="status-dot"></view>
-      <text wx:if="{{team.isRecruiting}}">报名 {{team.joinDeadlineLabel}} 截止</text>
+      <text wx:if="{{team.isRecruiting}}">报名截止 {{team.joinDeadlineLabel}}</text>
       <text wx:else>{{team.statusLabel}}</text>
     </view>
   </view>
 
   <view class="member-panel">
     <view class="member-panel__head">
-      <view>
-        <text class="eyebrow">TABLE MEMBERS</text>
-        <text class="member-panel__title brand-serif">本局牌友</text>
-      </view>
-      <text class="member-panel__count brand-serif">
-        <text class="member-panel__count-strong">{{team.count}}</text>
-        <text> / 4</text>
-      </text>
+      <text class="member-panel__title">成员</text>
+      <text class="member-panel__count">{{team.count}} / 4</text>
     </view>
-
     <view class="member-grid">
-      <view wx:for="{{team.seats}}" wx:key="id" class="member-seat {{item.empty ? 'is-empty' : ''}}">
-        <view wx:if="{{!item.empty}}" class="avatar {{item.avatarClass}}">{{item.initial}}</view>
-        <view wx:else class="avatar avatar-empty">＋</view>
-        <text class="member-seat__name">{{item.empty ? item.name : item.name}}</text>
-        <text class="member-seat__caption">{{item.empty ? item.caption : item.captainLabel}}</text>
+      <view wx:for="{{team.seats}}" wx:key="id" class="member-item">
+        <view class="member-avatar {{item.empty ? 'is-empty' : item.avatarClass}}">
+          {{item.empty ? '＋' : item.initial}}
+        </view>
+        <text class="member-name">{{item.name}}</text>
+        <text class="member-note">{{item.empty ? item.caption : item.captainLabel}}</text>
       </view>
     </view>
   </view>
 
-  <view class="room-rule">
-    <view class="room-rule__mark">门</view>
-    <view class="room-rule__copy">
-      <text class="room-rule__title">预约本局，不预约包厢</text>
-      <text class="room-rule__text">满 4 人后生成预约码。到店后由管理员根据现场房态安排包厢。</text>
-    </view>
+  <view class="rule-note">
+    <text class="rule-note__title">四个人成团后生成预约码</text>
+    <text class="rule-note__copy">组队不锁定包厢。到店后向管理员出示预约码，由现场安排包厢。</text>
   </view>
 
-  <button class="invite-row" open-type="share">
-    <view>
-      <text class="invite-row__mark">分</text>
-      <text>邀请一位牌友</text>
-    </view>
-    <text class="invite-row__chevron">›</text>
+  <button class="share-row" open-type="share">
+    <text>邀请好友加入</text>
+    <text>›</text>
   </button>
 
   <view class="detail-bottom">
@@ -71,25 +54,21 @@
       loading="{{joining}}"
     >
       <text class="primary-button__label">加入这个牌局</text>
-      <text class="primary-button__meta">当前 {{team.count}} / 4</text>
+      <text class="primary-button__meta">还差 {{team.remaining}} 人</text>
       <text class="primary-button__chevron">›</text>
     </button>
-
     <button wx:elif="{{team.isRecruiting && team.isMine}}" class="primary-button" open-type="share">
       <text class="primary-button__label">邀请好友加入</text>
-      <text class="primary-button__meta">还需 {{team.remaining}} 人</text>
+      <text class="primary-button__meta">还差 {{team.remaining}} 人</text>
       <text class="primary-button__chevron">›</text>
     </button>
-
     <button wx:elif="{{team.isMine}}" class="primary-button" bindtap="openReservation">
       <text class="primary-button__label">查看我的预约</text>
       <text class="primary-button__meta">{{team.statusLabel}}</text>
       <text class="primary-button__chevron">›</text>
     </button>
-
     <button wx:else class="primary-button is-disabled" disabled>
       <text class="primary-button__label">本局已满</text>
-      <text class="primary-button__meta">查看其他牌局</text>
     </button>
   </view>
 </view>
@@ -98,7 +77,7 @@
   <view class="safe-top" style="height: {{statusBarHeight}}px;"></view>
   <view class="empty-state">
     <view class="empty-state__mark">局</view>
-    <text class="empty-state__title">牌局不在了</text>
-    <text class="empty-state__copy">这桌牌局可能已经结束，返回组队页看看新的时间。</text>
+    <text class="empty-state__title">牌局不存在</text>
+    <text class="empty-state__copy">返回组队页看看其他时间。</text>
   </view>
 </view>

@@ -227,6 +227,7 @@ function resetDemoData() {
 function formatRoom(room) {
   return {
     ...room,
+    statusLabel: room.status === ROOM_STATUS.OCCUPIED ? "已开台" : "未开台",
     stateClass: room.status === ROOM_STATUS.OCCUPIED ? "is-occupied" : "is-open",
     endsAtLabel: room.endsAt ? date.formatClock(room.endsAt) : ""
   };
