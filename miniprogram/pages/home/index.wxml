@@ -5,7 +5,7 @@
     <image class="home-logo" src="/assets/tingfeng-avatar-144.png" mode="aspectFill" />
     <view class="home-brand">
       <text class="home-brand__name">听风牌社</text>
-      <text class="home-brand__caption">在线组队 · 到店开台</text>
+      <text class="home-brand__caption">在线组队 · 四人成局</text>
     </view>
   </view>
 
@@ -34,34 +34,24 @@
   </button>
 
   <view class="section-head">
-    <view>
-      <text class="section-title">包厢情况</text>
-      <text class="section-copy">{{availableCount}} 间空闲，共 5 间</text>
-    </view>
+    <text class="section-title">怎么组队</text>
     <button class="refresh-button" bindtap="refresh">刷新</button>
   </view>
 
-  <view class="room-list">
-    <button
-      wx:for="{{rooms}}"
-      wx:key="id"
-      class="room-row {{item.status === 'AVAILABLE' ? 'is-available' : ''}}"
-      data-id="{{item.id}}"
-      bindtap="onRoomTap"
-    >
-      <view class="room-row__main">
-        <text class="room-row__number">{{item.code}}</text>
-        <view class="room-row__copy">
-          <text class="room-row__name">{{item.name}}</text>
-          <text class="room-row__note">{{item.status === 'AVAILABLE' ? '可使用' : '使用中'}}</text>
-        </view>
-      </view>
-      <view class="room-row__status">
-        <view class="status-dot"></view>
-        <text>{{item.statusLabel}}</text>
-      </view>
-    </button>
+  <view class="guide-card">
+    <view class="guide-step">
+      <text class="guide-step__number">1</text>
+      <text class="guide-step__title">选择开始时间</text>
+    </view>
+    <view class="guide-step">
+      <text class="guide-step__number">2</text>
+      <text class="guide-step__title">等待四人成团</text>
+    </view>
+    <view class="guide-step">
+      <text class="guide-step__number">3</text>
+      <text class="guide-step__title">到店出示预约码</text>
+    </view>
   </view>
 
-  <view class="home-tip">组队成功后不锁定具体包厢，到店由管理员安排。</view>
+  <view class="home-tip">组队成功后请按预约时间到店，由门店工作人员现场安排。</view>
 </view>

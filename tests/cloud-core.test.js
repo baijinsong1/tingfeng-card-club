@@ -29,12 +29,9 @@ function createFullTeam() {
   return { state, users, teamId: output.result.teamId };
 }
 
-test("云开发初始状态固定创建五间空闲包厢", () => {
+test("云开发初始状态不创建包厢数据", () => {
   const state = freshState();
-  assert.equal(state.rooms.length, 5);
-  assert.ok(
-    state.rooms.every((room) => room.status === core.ROOM_STATUS.AVAILABLE)
-  );
+  assert.equal("rooms" in state, false);
   assert.equal(state.teams.length, 0);
 });
 
@@ -46,17 +43,13 @@ test("云端第四人加入后成团并生成唯一预约码", () => {
   assert.match(team.reservationCode, /^\d{4}$/);
 });
 
-test("云端已开台用户不能再次预约，释放包厢后恢复", () => {
+test("云端进行中用户不能再次预约，结束牌局后恢复", () => {
   const result = createFullTeam();
   let state = result.state;
   const arrived = core.confirmArrival(state, { teamId: result.teamId }, NOW);
   state = arrived.state;
-  const opened = core.openTeamInRoom(
-    state,
-    { teamId: result.teamId, roomId: "1" },
-    NOW
-  );
-  state = opened.state;
+  const started = core.startTeam(state, { teamId: result.teamId }, NOW);
+  state = started.state;
 
   assert.throws(
     () =>
@@ -69,13 +62,13 @@ test("云端已开台用户不能再次预约，释放包厢后恢复", () => {
     (error) => error.code === "ACTIVE_TABLE"
   );
 
-  const available = core.setRoomStatus(
+  const ended = core.endTeam(
     state,
-    { roomId: "1", status: core.ROOM_STATUS.AVAILABLE },
+    { teamId: result.teamId },
     new Date(NOW.getTime() + 60000)
   );
   const created = core.createTeam(
-    available.state,
+    ended.state,
     result.users[0],
     { startAt: "2026-11-29T21:00:00+08:00" },
     new Date(NOW.getTime() + 120000)

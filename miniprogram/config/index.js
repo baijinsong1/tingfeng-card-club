@@ -10,19 +10,18 @@ module.exports = {
   },
   cloud: {
     enabled: true,
-    environmentId: "",
+    environmentId: "cloud1-d5gdgyl78084d8db9",
     functionName: "tingfengApi"
   },
   subscriptions: {
-    adminTemplateId: "",
-    teamTemplateId: ""
+    adminTemplateId: "YXTcx8oHKe-_tQUrqTiLmlC7RJ6-231C0Fn04ercMsI",
+    teamTemplateId: "7zb6jt4BIWo8ocXkop52rG95vDUd6_bmo2l3dx5BHQg"
   },
   features: {
     adminEntryEnabled: true,
     localDemoFallback: true
   },
   copy: {
-    roomStatusTip: "组队预约不指定房间，到店后由管理员根据现场房态协调。",
     arrivalRule: "请在开始时间前到店"
   }
 };

@@ -327,7 +327,7 @@ async function dispatch({ action, payload, userId }) {
     };
   }
 
-  if (!["confirmArrival", "openTeamInRoom", "setRoomStatus"].includes(action)) {
+  if (!["confirmArrival", "startTeam", "endTeam"].includes(action)) {
     throw operationError("UNKNOWN_ACTION", "未知操作");
   }
 
@@ -335,10 +335,10 @@ async function dispatch({ action, payload, userId }) {
     if (action === "confirmArrival") {
       return core.confirmArrival(state, payload);
     }
-    if (action === "openTeamInRoom") {
-      return core.openTeamInRoom(state, payload);
+    if (action === "startTeam") {
+      return core.startTeam(state, payload);
     }
-    return core.setRoomStatus(state, payload);
+    return core.endTeam(state, payload);
   });
   await deliverEvents(transaction.result.events, transaction.state);
   return {

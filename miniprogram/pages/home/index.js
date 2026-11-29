@@ -4,8 +4,6 @@ const { getLayoutMetrics, syncTabBar, showError } = require("../../utils/ui");
 Page({
   data: {
     statusBarHeight: 24,
-    rooms: [],
-    availableCount: 0,
     myTeam: null,
     updatedAt: "",
     loading: true,
@@ -36,30 +34,13 @@ Page({
         ...data,
         loading: false,
         bookingBlocked: blocked,
-        bookingTitle: blocked ? "当前牌局进行中" : "找人组队",
+        bookingTitle: blocked ? "当前牌局尚未结束" : "找人组队",
         bookingSubtitle: blocked ? "结束后可再次预约" : "选择开始时间 · 还差几人一眼看清"
       });
     } catch (error) {
       this.setData({ loading: false });
-      showError(error, "房态加载失败");
+      showError(error, "组队数据加载失败");
     }
-  },
-
-  onRoomTap(event) {
-    const room = this.data.rooms.find((item) => item.id === event.currentTarget.dataset.id);
-    if (!room) return;
-    wx.showModal({
-      title: `${room.name} · ${room.statusLabel}`,
-      content:
-        room.status === "AVAILABLE"
-          ? "组队预约不指定房间，到店后由管理员根据现场房态协调。"
-          : room.endsAtLabel
-            ? `包厢正在使用，预计 ${room.endsAtLabel} 结束。`
-            : "包厢正在使用，请选择其他包厢或发起组队预约。",
-      showCancel: false,
-      confirmText: "知道了",
-      confirmColor: "#123B34"
-    });
   },
 
   goTeams() {
@@ -69,7 +50,7 @@ Page({
   startBooking() {
     if (this.data.bookingBlocked) {
       wx.showToast({
-        title: "当前牌局进行中，结束后可再次预约",
+        title: "当前牌局尚未结束，结束后可再次预约",
         icon: "none"
       });
       return;

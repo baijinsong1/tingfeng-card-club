@@ -4,20 +4,17 @@ const { getLayoutMetrics, showError } = require("../../utils/ui");
 Page({
   data: {
     statusBarHeight: 24,
-    rooms: [],
     bookings: [],
     notifications: [],
     unreadCount: 0,
-    counts: { available: 0, occupied: 0, pending: 0 },
+    counts: { pending: 0, arrived: 0, inProgress: 0 },
     clock: "",
     warning: "",
     verificationCode: "",
     verificationError: "",
     verificationTeam: null,
-    availableRooms: [],
-    selectedRoomId: "",
     verifying: false,
-    confirmingOpen: false,
+    startingTeam: false,
     adminAuthorized: true,
     adminError: "",
     adminSetupCode: "",
@@ -96,8 +93,6 @@ Page({
       const result = await store.findByReservationCode(this.data.verificationCode);
       this.setData({
         verificationTeam: result.team,
-        availableRooms: result.rooms.filter((room) => room.status === "AVAILABLE"),
-        selectedRoomId: "",
         verifying: false
       });
     } catch (error) {
@@ -121,52 +116,41 @@ Page({
     }
   },
 
-  selectRoom(event) {
-    this.setData({ selectedRoomId: String(event.currentTarget.dataset.id) });
-  },
-
-  async confirmOpen() {
-    if (this.data.confirmingOpen || !this.data.verificationTeam) return;
-    if (!this.data.selectedRoomId) {
-      wx.showToast({ title: "请选择空闲包厢", icon: "none" });
-      return;
-    }
-    this.setData({ confirmingOpen: true });
+  async startTeam() {
+    if (this.data.startingTeam || !this.data.verificationTeam) return;
+    this.setData({ startingTeam: true });
     try {
-      let team = this.data.verificationTeam;
-      if (team.status === "SCHEDULED" || team.status === "NO_SHOW") {
-        team = await store.confirmArrival(team.id);
-      }
-      const result = await store.openTeamInRoom(team.id, this.data.selectedRoomId);
+      const team = await store.startTeam(this.data.verificationTeam.id);
       this.setData({
-        verificationTeam: result.team,
-        confirmingOpen: false
+        verificationTeam: team,
+        startingTeam: false
       });
-      wx.showToast({ title: `${result.room.name}已开台`, icon: "success" });
+      wx.showToast({ title: "牌局已开始", icon: "success" });
       await this.loadOverview();
     } catch (error) {
-      this.setData({ confirmingOpen: false });
-      showError(error, "开台失败");
+      this.setData({ startingTeam: false });
+      showError(error, "开始牌局失败");
     }
   },
 
-  toggleRoom(event) {
-    const id = event.currentTarget.dataset.id;
-    const room = this.data.rooms.find((item) => String(item.id) === String(id));
-    if (!room) return;
-    const nextStatus = room.status === "AVAILABLE" ? "OCCUPIED" : "AVAILABLE";
+  endTeam(event) {
+    const teamId = event.currentTarget.dataset.id;
+    if (!teamId) return;
     wx.showModal({
-      title: "修改包厢状态",
-      content: `确认将 ${room.name} 设为“${nextStatus === "AVAILABLE" ? "未开台" : "已开台"}”吗？`,
-      confirmText: "确认",
+      title: "结束牌局",
+      content: "确认这组牌局已经结束吗？结束后成员可以再次预约。",
+      confirmText: "结束牌局",
       confirmColor: "#176B56",
       success: async (result) => {
         if (!result.confirm) return;
         try {
-          this.setData(await store.setRoomStatus(id, nextStatus));
-          wx.showToast({ title: "已更新", icon: "success" });
+          this.setData(await store.endTeam(teamId));
+          if (this.data.verificationTeam && this.data.verificationTeam.id === teamId) {
+            this.setData({ verificationTeam: null });
+          }
+          wx.showToast({ title: "牌局已结束", icon: "success" });
         } catch (error) {
-          showError(error, "更新失败");
+          showError(error, "结束牌局失败");
         }
       }
     });

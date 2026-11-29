@@ -57,7 +57,7 @@ Page({
   openCreatePanel() {
     if (this.data.activeTable) {
       wx.showToast({
-        title: "当前牌局进行中，结束后可再次预约",
+        title: "当前牌局尚未结束，结束后可再次预约",
         icon: "none"
       });
       return;

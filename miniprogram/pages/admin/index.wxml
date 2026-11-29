@@ -5,14 +5,14 @@
     <button class="round-button" bindtap="goBack" aria-label="返回">‹</button>
     <view class="page-header__copy">
       <text class="page-header__eyebrow">门店员工使用</text>
-      <text class="page-header__title">包厢与预约</text>
+      <text class="page-header__title">组队预约管理</text>
     </view>
     <text class="admin-clock">{{clock}}</text>
   </view>
 
   <view wx:if="{{!adminAuthorized}}" class="bind-card">
     <text class="bind-card__title">绑定门店管理员</text>
-    <text class="bind-card__copy">首次使用需填写云函数中配置的管理员绑定码。绑定后，此微信可核验预约和开台。</text>
+    <text class="bind-card__copy">首次使用需填写云函数中配置的管理员绑定码。绑定后，此微信可核验预约和管理牌局。</text>
     <input
       class="verify-input bind-card__input"
       password
@@ -37,16 +37,16 @@
 
   <view class="summary-grid">
     <view class="summary-item">
-      <text class="summary-item__value">{{counts.available}}</text>
-      <text class="summary-item__label">空闲包厢</text>
-    </view>
-    <view class="summary-item">
-      <text class="summary-item__value">{{counts.occupied}}</text>
-      <text class="summary-item__label">已开台</text>
-    </view>
-    <view class="summary-item">
       <text class="summary-item__value">{{counts.pending}}</text>
       <text class="summary-item__label">待核验</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-item__value">{{counts.arrived}}</text>
+      <text class="summary-item__label">已到店</text>
+    </view>
+    <view class="summary-item">
+      <text class="summary-item__value">{{counts.inProgress}}</text>
+      <text class="summary-item__label">进行中</text>
     </view>
   </view>
 
@@ -73,28 +73,6 @@
         <text class="notice-item__message">{{item.message}}</text>
       </view>
     </view>
-  </view>
-
-  <view class="section-head">
-    <text class="section-title">包厢情况</text>
-    <text class="section-note">点击可修改状态</text>
-  </view>
-
-  <view class="room-grid">
-    <button
-      wx:for="{{rooms}}"
-      wx:key="id"
-      class="room-item {{item.status === 'AVAILABLE' ? 'is-free' : 'is-busy'}}"
-      data-id="{{item.id}}"
-      bindtap="toggleRoom"
-    >
-      <view class="room-item__top">
-        <text class="room-item__number">{{item.code}}</text>
-        <text class="room-item__state">{{item.statusLabel}}</text>
-      </view>
-      <text class="room-item__name">{{item.name}}</text>
-      <text class="room-item__note">{{item.status === 'AVAILABLE' ? '可选择' : '使用中'}}</text>
-    </button>
   </view>
 
   <view class="section-head verify-head">
@@ -138,28 +116,23 @@
         确认顾客到店
       </button>
 
-      <view wx:if="{{verificationTeam.status === 'ARRIVED'}}" class="room-picker">
-        <text class="room-picker__label">选择一间空闲包厢</text>
-        <view wx:if="{{availableRooms.length}}" class="room-choices">
-          <button
-            wx:for="{{availableRooms}}"
-            wx:key="id"
-            class="room-choice {{selectedRoomId === item.id ? 'is-selected' : ''}}"
-            data-id="{{item.id}}"
-            bindtap="selectRoom"
-          >
-            {{item.name}}
-          </button>
-        </view>
-        <text wx:else class="no-room">当前没有空闲包厢</text>
-        <button class="primary-button confirm-button" bindtap="confirmOpen" loading="{{confirmingOpen}}">
-          <text class="primary-button__label">确认开台</text>
-        </button>
-      </view>
+      <button
+        wx:if="{{verificationTeam.status === 'ARRIVED'}}"
+        class="primary-button confirm-button"
+        bindtap="startTeam"
+        loading="{{startingTeam}}"
+      >
+        <text class="primary-button__label">开始牌局</text>
+      </button>
 
-      <text wx:if="{{verificationTeam.status === 'OPEN'}}" class="opened-copy">
-        已开台：{{verificationTeam.roomName}}
-      </text>
+      <button
+        wx:if="{{verificationTeam.status === 'OPEN'}}"
+        class="end-button"
+        data-id="{{verificationTeam.id}}"
+        bindtap="endTeam"
+      >
+        结束牌局
+      </button>
     </view>
   </view>
 
@@ -179,7 +152,15 @@
         <text class="booking-row__state">{{item.statusLabel}}{{item.reservationCode ? ' · ' + item.reservationCode : ''}}</text>
       </view>
       <button
-        wx:if="{{item.reservationCode}}"
+        wx:if="{{item.status === 'OPEN'}}"
+        class="booking-row__action is-end"
+        data-id="{{item.id}}"
+        bindtap="endTeam"
+      >
+        结束
+      </button>
+      <button
+        wx:elif="{{item.reservationCode}}"
         class="booking-row__action"
         data-code="{{item.reservationCode}}"
         bindtap="fillCode"

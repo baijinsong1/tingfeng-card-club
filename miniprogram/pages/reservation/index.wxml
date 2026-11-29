@@ -29,10 +29,6 @@
       <text class="info-row__label">到店时间</text>
       <text class="info-row__value">{{team.timeLabel}} 前</text>
     </view>
-    <view class="info-row">
-      <text class="info-row__label">包厢</text>
-      <text class="info-row__value">{{team.isOpen ? team.roomName : '到店后由管理员安排'}}</text>
-    </view>
   </view>
 
   <view class="steps">
@@ -52,7 +48,7 @@
       <view class="step__circle {{team.isOpen ? 'is-done' : ''}}">
         {{team.isOpen ? '✓' : '3'}}
       </view>
-      <text class="step__label">安排包厢</text>
+      <text class="step__label">开始牌局</text>
     </view>
   </view>
 

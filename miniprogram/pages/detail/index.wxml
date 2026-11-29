@@ -38,11 +38,11 @@
 
   <view class="rule-note">
     <text class="rule-note__title">四个人成团后生成预约码</text>
-    <text class="rule-note__copy">组队不锁定包厢。到店后向管理员出示预约码，由现场安排包厢。</text>
+    <text class="rule-note__copy">请在预约开始时间前到店，向工作人员出示四位预约码。</text>
   </view>
 
   <view wx:if="{{activeTable && !team.isMine}}" class="active-table-tip">
-    你当前有已{{activeTable.statusLabel}}的牌局，结束后才能加入新牌局。
+    你当前有{{activeTable.statusLabel}}的牌局，结束后才能加入新牌局。
   </view>
 
   <button class="share-row" open-type="share">
@@ -56,7 +56,7 @@
       class="primary-button is-disabled"
       disabled
     >
-      <text class="primary-button__label">当前牌局进行中</text>
+      <text class="primary-button__label">当前牌局尚未结束</text>
     </button>
     <button
       wx:elif="{{team.isRecruiting && !team.isMine}}"

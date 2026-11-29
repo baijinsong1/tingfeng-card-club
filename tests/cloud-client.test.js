@@ -32,12 +32,12 @@ test("首次云连接未开通时自动回退本地演示数据", async () => {
   try {
     assert.equal(store.isCloudMode(), true);
     const home = await store.getHomeData();
-    assert.equal(home.rooms.length, 5);
+    assert.equal("rooms" in home, false);
     assert.equal(functionCalls, 1);
     assert.equal(store.isCloudMode(), false);
 
     const secondHome = await store.getHomeData();
-    assert.equal(secondHome.rooms.length, 5);
+    assert.equal("rooms" in secondHome, false);
     assert.equal(functionCalls, 1);
   } finally {
     console.warn = originalWarn;

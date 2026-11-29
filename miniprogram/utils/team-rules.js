@@ -13,16 +13,11 @@ const STATUS_LABELS = {
   RECRUITING: "招募中",
   SCHEDULED: "已预约",
   ARRIVED: "已到店",
-  OPEN: "已开台",
+  OPEN: "进行中",
   CANCELLED: "已取消",
   UNFORMED: "未成团",
   NO_SHOW: "未到店",
   CLOSED: "已结束"
-};
-
-const ROOM_STATUS = {
-  AVAILABLE: "AVAILABLE",
-  OCCUPIED: "OCCUPIED"
 };
 
 function activeMembers(team) {
@@ -129,7 +124,6 @@ function sortTeams(teams) {
 
 module.exports = {
   TEAM_STATUS,
-  ROOM_STATUS,
   STATUS_LABELS,
   activeMembers,
   seatCount,

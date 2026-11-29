@@ -204,64 +204,6 @@ page {
   font-size: 21rpx;
 }
 
-.room-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12rpx;
-}
-
-.room-item {
-  display: flex !important;
-  width: 100% !important;
-  min-height: 126rpx;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  padding: 18rpx;
-  border: 1rpx solid #e1e5e1;
-  border-radius: 20rpx;
-  color: #202622;
-  text-align: left;
-  background: #ffffff;
-}
-
-.room-item.is-free {
-  border-color: #b9dbc9;
-  background: #edf6f2;
-}
-
-.room-item__top {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.room-item__number {
-  color: #6f756f;
-  font-size: 21rpx;
-}
-
-.room-item__state {
-  color: #176b56;
-  font-size: 22rpx;
-  font-weight: 500;
-}
-
-.room-item.is-busy .room-item__state {
-  color: #8a908b;
-}
-
-.room-item__name {
-  font-size: 27rpx;
-  font-weight: 500;
-}
-
-.room-item__note {
-  color: #858b86;
-  font-size: 20rpx;
-}
-
 .verify-head {
   margin-top: 38rpx;
 }
@@ -375,55 +317,18 @@ page {
   margin-top: 16rpx;
 }
 
-.room-picker {
-  margin-top: 18rpx;
-}
-
-.room-picker__label {
-  display: block;
-  color: #4f5650;
-  font-size: 23rpx;
-}
-
-.room-choices {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10rpx;
-  margin-top: 12rpx;
-}
-
-.room-choice {
+.end-button {
   display: flex !important;
   width: 100% !important;
-  min-height: 72rpx;
+  min-height: 76rpx;
   align-items: center;
   justify-content: center;
-  border: 1rpx solid #dce1dc;
-  border-radius: 16rpx;
-  color: #202622;
-  font-size: 23rpx;
-  background: #ffffff;
-}
-
-.room-choice.is-selected {
-  color: #176b56;
-  border-color: #176b56;
-  background: #edf6f2;
-}
-
-.no-room {
-  display: block;
-  margin-top: 12rpx;
+  margin-top: 14rpx;
+  border: 1rpx solid #e4c7bc;
+  border-radius: 18rpx;
   color: #bd512f;
-  font-size: 22rpx;
-}
-
-.opened-copy {
-  display: block;
-  margin-top: 16rpx;
-  color: #176b56;
-  font-size: 24rpx;
-  font-weight: 500;
+  font-size: 23rpx;
+  background: #fffaf7;
 }
 
 .booking-head {
@@ -490,4 +395,9 @@ page {
   color: #176b56 !important;
   font-size: 22rpx !important;
   background: #edf6f2 !important;
+}
+
+.booking-row__action.is-end {
+  color: #bd512f !important;
+  background: #fff1e8 !important;
 }

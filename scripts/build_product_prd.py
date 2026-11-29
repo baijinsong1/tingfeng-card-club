@@ -236,7 +236,7 @@ def add_cover(document: Document) -> None:
 
     subtitle = document.add_paragraph()
     subtitle.paragraph_format.space_after = Pt(30)
-    r = subtitle.add_run("五间包厢状态、自助组队预约与到店开台的产品方案")
+    r = subtitle.add_run("自助组队、四人成团与到店核验的产品方案")
     set_font(r, size=13.5, bold=False, color=MUTED)
 
     intro = document.add_paragraph()
@@ -251,9 +251,9 @@ def add_cover(document: Document) -> None:
     meta.alignment = WD_TABLE_ALIGNMENT.LEFT
     meta.autofit = False
     meta_data = (
-        ("文档版本", "V1.1 产品草案"),
-        ("编制日期", "2026年11月29日"),
-        ("产品形态", "微信小程序与后台管理端"),
+        ("文档版本", "V2.0 纯组队版"),
+        ("编制日期", "2026年11月30日"),
+        ("产品形态", "微信小程序"),
         ("适用对象", "产品、设计、研发、测试及门店运营"),
     )
     for row, (label, value) in zip(meta.rows, meta_data):
@@ -445,8 +445,8 @@ def main() -> None:
     props.title = "听风牌社棋牌室自助组队小程序产品需求文档"
     props.subject = "小程序产品需求说明"
     props.author = "听风牌社"
-    props.keywords = "小程序, 棋牌室, 自助组队, 包厢, 产品需求文档"
-    props.comments = "V1.1 产品草案"
+    props.keywords = "小程序, 棋牌室, 自助组队, 预约, 产品需求文档"
+    props.comments = "V2.0 纯组队版"
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     document.save(OUTPUT)

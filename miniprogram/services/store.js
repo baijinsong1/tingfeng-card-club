@@ -166,8 +166,7 @@ function findByReservationCode(code) {
     cloud.call("findByReservationCode", { code }).then((result) => {
       const state = cloudState(result);
       return {
-        team: local.buildTeamData(state, result.teamId).team,
-        rooms: state.rooms.map((room) => ({ ...room }))
+        team: local.buildTeamData(state, result.teamId).team
       };
     }),
     () => local.findByReservationCode(code)
@@ -184,28 +183,24 @@ function confirmArrival(teamId) {
   );
 }
 
-function openTeamInRoom(teamId, roomId) {
-  if (!useCloud()) return local.openTeamInRoom(teamId, roomId);
+function startTeam(teamId) {
+  if (!useCloud()) return local.startTeam(teamId);
   return withLocalFallback(
-    cloud.call("openTeamInRoom", { teamId, roomId }).then((result) => {
-      const state = cloudState(result);
-      return {
-        team: local.buildTeamData(state, result.teamId).team,
-        room: state.rooms.find((room) => String(room.id) === String(roomId))
-      };
-    }),
-    () => local.openTeamInRoom(teamId, roomId)
+    cloud.call("startTeam", { teamId }).then((result) =>
+      local.buildTeamData(cloudState(result), result.teamId).team
+    ),
+    () => local.startTeam(teamId)
   );
 }
 
-function setRoomStatus(roomId, status) {
-  if (!useCloud()) return local.setRoomStatus(roomId, status);
+function endTeam(teamId) {
+  if (!useCloud()) return local.endTeam(teamId);
   return withLocalFallback(
-    cloud.call("setRoomStatus", { roomId, status }).then((result) => ({
+    cloud.call("endTeam", { teamId }).then((result) => ({
       ...local.buildAdminOverview(cloudState(result), result.dateKey),
       adminAuthorized: true
     })),
-    () => local.setRoomStatus(roomId, status)
+    () => local.endTeam(teamId)
   );
 }
 
@@ -238,8 +233,8 @@ module.exports = {
   getAdminOverview,
   findByReservationCode,
   confirmArrival,
-  openTeamInRoom,
-  setRoomStatus,
+  startTeam,
+  endTeam,
   markAdminNotificationsRead,
   bindAdmin,
   requestAdminSubscription,

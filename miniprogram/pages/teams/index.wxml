@@ -29,7 +29,7 @@
   </view>
 
   <view wx:if="{{activeTable}}" class="active-table-tip">
-    当前 {{activeTable.timeLabel}} 牌局已{{activeTable.statusLabel}}，结束后才能预约新牌局。
+    当前 {{activeTable.timeLabel}} 牌局{{activeTable.statusLabel}}，结束后才能预约新牌局。
   </view>
 
   <view wx:if="{{teams.length}}" class="team-list">
@@ -71,7 +71,7 @@
     <text class="empty-state__copy">你可以选择开始时间，成为第一个发起人。</text>
   </view>
 
-  <view class="simple-tip">组队只代表人员凑齐，具体包厢由管理员到店后安排。</view>
+  <view class="simple-tip">组队成功后请按时到店，并出示四位预约码。</view>
 
   <view class="teams-bottom-action">
     <button class="primary-button" bindtap="openCreatePanel">
@@ -125,7 +125,7 @@
     <view class="create-rule">
       <text>四人成团</text>
       <text>请在开始时间前到店</text>
-      <text>包厢由管理员现场安排</text>
+      <text>到店出示预约码</text>
     </view>
 
     <button class="primary-button create-confirm" bindtap="createTeam" loading="{{creating}}">

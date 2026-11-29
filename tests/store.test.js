@@ -12,17 +12,17 @@ global.wx = {
 };
 
 const store = require("../miniprogram/services/store");
-const { TEAM_STATUS, ROOM_STATUS } = require("../miniprogram/utils/team-rules");
+const { TEAM_STATUS } = require("../miniprogram/utils/team-rules");
 
 test.beforeEach(() => {
   storage.clear();
   store.resetDemoData();
 });
 
-test("首页固定返回五间包厢", () => {
+test("首页只返回组队信息，不返回包厢数据", () => {
   const home = store.getHomeData();
-  assert.equal(home.rooms.length, 5);
-  assert.equal(home.rooms.filter((room) => room.status === ROOM_STATUS.AVAILABLE).length, 2);
+  assert.equal("rooms" in home, false);
+  assert.equal(home.myTeam.status, TEAM_STATUS.SCHEDULED);
 });
 
 test("我的预约返回四人已预约牌局和预约码", () => {
@@ -31,23 +31,23 @@ test("我的预约返回四人已预约牌局和预约码", () => {
   assert.equal(reservation.team.status, TEAM_STATUS.SCHEDULED);
   assert.equal(reservation.team.count, 4);
   assert.equal(reservation.team.reservationCode, "6837");
-  assert.equal(reservation.team.roomId, "");
+  assert.equal("roomId" in reservation.team, false);
 });
 
-test("管理端可按预约码查询、确认到店并分房开台", () => {
+test("管理端可按预约码查询、确认到店并开始牌局", () => {
   const found = store.findByReservationCode("6837");
   assert.equal(found.team.reservationCode, "6837");
-  assert.equal(found.team.roomId, "");
+  assert.equal("roomId" in found.team, false);
 
   const arrived = store.confirmArrival(found.team.id);
   assert.equal(arrived.status, TEAM_STATUS.ARRIVED);
 
-  const opened = store.openTeamInRoom(found.team.id, "2");
-  assert.equal(opened.team.status, TEAM_STATUS.OPEN);
-  assert.equal(opened.room.status, ROOM_STATUS.OCCUPIED);
+  const started = store.startTeam(found.team.id);
+  assert.equal(started.status, TEAM_STATUS.OPEN);
+  assert.equal(started.statusLabel, "进行中");
 
   const admin = store.getAdminOverview();
-  assert.equal(admin.counts.available, 1);
+  assert.equal(admin.counts.inProgress, 1);
 });
 
 test("错误预约码会给出明确错误", () => {
@@ -61,17 +61,15 @@ test("错误预约码会给出明确错误", () => {
   );
 });
 
-test("组队创建不写入任何包厢", () => {
+test("创建组队时不包含任何包厢字段", () => {
   const before = store.getHomeData();
   const startAt = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
   const team = store.createTeam(startAt);
   const after = store.getHomeData();
-  assert.equal(team.roomId, "");
+  assert.equal("roomId" in team, false);
   assert.equal(team.status, TEAM_STATUS.RECRUITING);
-  assert.deepEqual(
-    before.rooms.map((room) => room.status),
-    after.rooms.map((room) => room.status)
-  );
+  assert.equal("rooms" in before, false);
+  assert.equal("rooms" in after, false);
   assert.equal(store.getAdminOverview().notifications[0].type, "TEAM_CREATED");
 });
 
@@ -102,15 +100,15 @@ test("四人成团时通知管理员组队成功", () => {
   assert.ok(admin.notifications.some((item) => item.type === "TEAM_FULL"));
 });
 
-test("已开台用户不能创建或加入其他牌局，散场后恢复预约", () => {
+test("进行中用户不能创建或加入其他牌局，结束后恢复预约", () => {
   const myTeam = store.getMyReservation().team;
   store.confirmArrival(myTeam.id);
-  store.openTeamInRoom(myTeam.id, "2");
+  store.startTeam(myTeam.id);
 
   const futureStart = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
   assert.throws(
     () => store.createTeam(futureStart),
-    /已到店或已开台/
+    /已到店或正在进行/
   );
 
   const options = store.getTeams().dateOptions;
@@ -120,11 +118,11 @@ test("已开台用户不能创建或加入其他牌局，散场后恢复预约",
   if (recruiting) {
     assert.throws(
       () => store.joinTeam(recruiting.id),
-      /已到店或已开台/
+      /已到店或正在进行/
     );
   }
 
-  store.setRoomStatus("2", "AVAILABLE");
+  store.endTeam(myTeam.id);
   const created = store.createTeam(futureStart);
   assert.equal(created.status, TEAM_STATUS.RECRUITING);
 });
