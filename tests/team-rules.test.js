@@ -6,8 +6,7 @@ const {
   addMember,
   removeMember,
   canJoinTeam,
-  seatCount,
-  generateReservationCode
+  seatCount
 } = require("../miniprogram/utils/team-rules");
 const {
   formatDateText,
@@ -27,21 +26,19 @@ function createTeam() {
       { id: "u2", name: "木野", state: "ACTIVE" },
       { id: "u3", name: "阿青", state: "ACTIVE" }
     ],
-    reservationCode: "",
     createdAt: now.toISOString()
   };
 }
 
-test("第4人加入后自动成团并生成预约码", () => {
+test("第4人加入后自动成团", () => {
   const team = createTeam();
   const joined = addMember(
     team,
     { id: "u4", name: "我" },
-    { now: new Date("2026-11-29T19:00:00+08:00"), generateCode: () => "6837" }
+    { now: new Date("2026-11-29T19:00:00+08:00") }
   );
   assert.equal(seatCount(joined), 4);
   assert.equal(joined.status, TEAM_STATUS.SCHEDULED);
-  assert.equal(joined.reservationCode, "6837");
 });
 
 test("已满牌局不能加入第5人", () => {
@@ -63,14 +60,6 @@ test("队长退出后自动转交队长", () => {
   const next = removeMember(team, "u1", new Date("2026-11-29T18:30:00+08:00"));
   assert.equal(next.members.length, 2);
   assert.equal(next.members[0].isCaptain, true);
-});
-
-test("预约码为四位且避开已用号码", () => {
-  const values = [0.5, 0.2];
-  let index = 0;
-  const code = generateReservationCode(["5500"], () => values[index++]);
-  assert.match(code, /^\d{4}$/);
-  assert.notEqual(code, "5500");
 });
 
 test("日期和时间格式化稳定", () => {

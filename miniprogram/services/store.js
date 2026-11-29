@@ -160,19 +160,6 @@ function markAdminNotificationsRead() {
   );
 }
 
-function findByReservationCode(code) {
-  if (!useCloud()) return local.findByReservationCode(code);
-  return withLocalFallback(
-    cloud.call("findByReservationCode", { code }).then((result) => {
-      const state = cloudState(result);
-      return {
-        team: local.buildTeamData(state, result.teamId).team
-      };
-    }),
-    () => local.findByReservationCode(code)
-  );
-}
-
 function confirmArrival(teamId) {
   if (!useCloud()) return local.confirmArrival(teamId);
   return withLocalFallback(
@@ -231,7 +218,6 @@ module.exports = {
   joinTeam,
   leaveTeam,
   getAdminOverview,
-  findByReservationCode,
   confirmArrival,
   startTeam,
   endTeam,

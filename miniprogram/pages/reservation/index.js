@@ -32,17 +32,10 @@ Page({
     }
   },
 
-  copyCode() {
-    if (!this.data.team || !this.data.team.reservationCode) return;
-    wx.setClipboardData({
-      data: this.data.team.reservationCode
-    });
-  },
-
   contactStore() {
     wx.showModal({
       title: "联系听风牌社",
-      content: "到店后向前台出示预约码。如需调整预约，请联系现场管理员。",
+      content: "请按预约时间到店，向工作人员告知预约时间。如需调整，请联系现场管理员。",
       showCancel: false,
       confirmText: "知道了",
       confirmColor: "#123B34"

@@ -25,24 +25,23 @@ test("首页只返回组队信息，不返回包厢数据", () => {
   assert.equal(home.myTeam.status, TEAM_STATUS.SCHEDULED);
 });
 
-test("我的预约返回四人已预约牌局和预约码", () => {
+test("我的预约返回四人已预约牌局且不包含预约码", () => {
   const reservation = store.getMyReservation();
   assert.ok(reservation.team);
   assert.equal(reservation.team.status, TEAM_STATUS.SCHEDULED);
   assert.equal(reservation.team.count, 4);
-  assert.equal(reservation.team.reservationCode, "6837");
+  assert.equal("reservationCode" in reservation.team, false);
   assert.equal("roomId" in reservation.team, false);
 });
 
-test("管理端可按预约码查询、确认到店并开始牌局", () => {
-  const found = store.findByReservationCode("6837");
-  assert.equal(found.team.reservationCode, "6837");
-  assert.equal("roomId" in found.team, false);
+test("管理端可直接确认到店并开始牌局", () => {
+  const booking = store.getMyReservation().team;
+  assert.equal("roomId" in booking, false);
 
-  const arrived = store.confirmArrival(found.team.id);
+  const arrived = store.confirmArrival(booking.id);
   assert.equal(arrived.status, TEAM_STATUS.ARRIVED);
 
-  const started = store.startTeam(found.team.id);
+  const started = store.startTeam(booking.id);
   assert.equal(started.status, TEAM_STATUS.OPEN);
   assert.equal(started.statusLabel, "进行中");
 
@@ -50,15 +49,9 @@ test("管理端可按预约码查询、确认到店并开始牌局", () => {
   assert.equal(admin.counts.inProgress, 1);
 });
 
-test("错误预约码会给出明确错误", () => {
-  assert.throws(
-    () => store.findByReservationCode("0000"),
-    /未找到有效预约/
-  );
-  assert.throws(
-    () => store.findByReservationCode("12"),
-    /请输入四位预约码/
-  );
+test("组队数据不暴露预约码字段", () => {
+  const teams = store.getTeams().teams;
+  assert.ok(teams.every((team) => !("reservationCode" in team)));
 });
 
 test("创建组队时不包含任何包厢字段", () => {

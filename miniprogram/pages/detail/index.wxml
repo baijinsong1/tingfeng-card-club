@@ -37,8 +37,8 @@
   </view>
 
   <view class="rule-note">
-    <text class="rule-note__title">四个人成团后生成预约码</text>
-    <text class="rule-note__copy">请在预约开始时间前到店，向工作人员出示四位预约码。</text>
+    <text class="rule-note__title">四个人成团即预约成功</text>
+    <text class="rule-note__copy">请在预约开始时间前到店，向工作人员告知预约时间。</text>
   </view>
 
   <view wx:if="{{activeTable && !team.isMine}}" class="active-table-tip">

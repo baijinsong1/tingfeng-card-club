@@ -9,7 +9,6 @@ const {
   findActiveTable,
   addMember,
   removeMember,
-  generateReservationCode,
   statusLabel,
   sortTeams
 } = require("../utils/team-rules");
@@ -90,7 +89,6 @@ function buildSeed() {
       makeMember(MEMBER_LIBRARY.muye),
       makeMember(MEMBER_LIBRARY.aqing)
     ],
-    reservationCode: "",
     createdAt: now.toISOString(),
     arrivedAt: "",
     openedAt: ""
@@ -102,7 +100,6 @@ function buildSeed() {
     joinDeadline: deadlineFor(secondStart).toISOString(),
     status: TEAM_STATUS.RECRUITING,
     members: [makeMember(MEMBER_LIBRARY.muye, true), makeMember(MEMBER_LIBRARY.lin)],
-    reservationCode: "",
     createdAt: now.toISOString(),
     arrivedAt: "",
     openedAt: ""
@@ -120,7 +117,6 @@ function buildSeed() {
     joinDeadline: deadlineFor(thirdStart).toISOString(),
     status: TEAM_STATUS.SCHEDULED,
     members: myTeamMembers,
-    reservationCode: "6837",
     createdAt: now.toISOString(),
     arrivedAt: "",
     openedAt: ""
@@ -132,7 +128,6 @@ function buildSeed() {
     joinDeadline: deadlineFor(fourthStart).toISOString(),
     status: TEAM_STATUS.RECRUITING,
     members: [makeMember(MEMBER_LIBRARY.shanlan, true)],
-    reservationCode: "",
     createdAt: now.toISOString(),
     arrivedAt: "",
     openedAt: ""
@@ -166,7 +161,7 @@ function normalizeState(state) {
   delete next.rooms;
   next.notifications = Array.isArray(next.notifications) ? next.notifications : [];
   next.teams = (next.teams || []).map((team) => {
-    const { roomId, ...teamWithoutRoom } = team;
+    const { roomId, reservationCode, ...teamWithoutRoom } = team;
     if (team.status === TEAM_STATUS.RECRUITING && now >= new Date(team.joinDeadline)) {
       return { ...teamWithoutRoom, status: TEAM_STATUS.UNFORMED };
     }
@@ -237,7 +232,7 @@ function decorateTeam(team, state, currentUser = state.currentUser || CURRENT_US
   const { members, seats } = createSeatModel(team);
   const count = members.length;
   const mine = hasMember(team, currentUser.id);
-  const { roomId, ...teamWithoutRoom } = team;
+  const { roomId, reservationCode, ...teamWithoutRoom } = team;
   return {
     ...teamWithoutRoom,
     members,
@@ -381,7 +376,7 @@ function buildAdminOverview(state, selectedDateKey) {
       inProgress: inProgressCount
     },
     clock: date.formatClock(new Date()),
-    warning: pendingCount ? `当前有 ${pendingCount} 组待到店，请及时核验预约码。` : ""
+    warning: pendingCount ? `当前有 ${pendingCount} 组待到店，请及时确认。` : ""
   };
 }
 
@@ -454,7 +449,6 @@ function createTeam(startAt) {
     joinDeadline: joinDeadline.toISOString(),
     status: TEAM_STATUS.RECRUITING,
     members: [makeMember(currentUser, true)],
-    reservationCode: "",
     createdAt: new Date().toISOString(),
     arrivedAt: "",
     openedAt: ""
@@ -478,10 +472,7 @@ function joinTeam(teamId) {
   if (index < 0) throw new Error("牌局不存在");
   const team = state.teams[index];
   assertCanBook(state, currentUser.id, team.startAt, team.id);
-  const codes = state.teams.map((item) => item.reservationCode);
-  const updated = addMember(team, currentUser, {
-    generateCode: () => generateReservationCode(codes)
-  });
+  const updated = addMember(team, currentUser);
   state.teams[index] = updated;
   const isFull = activeMembers(updated).length >= 4;
   notifyAdmin(state, {
@@ -490,7 +481,7 @@ function joinTeam(teamId) {
     teamId: updated.id,
     title: isFull ? "组队成功" : "新的预约",
     message: isFull
-      ? `${updated.members[0].name} 的 ${date.formatTime(updated.startAt)} 牌局已满 4 人，预约码 ${updated.reservationCode}。`
+      ? `${updated.members[0].name} 的 ${date.formatTime(updated.startAt)} 牌局已满 4 人。`
       : `${currentUser.name} 加入了 ${date.formatTime(updated.startAt)} 的牌局，当前 ${updated.members.length}/4。`
   });
   writeState(state);
@@ -538,21 +529,6 @@ function markAdminNotificationsRead() {
   }));
   writeState(state);
   return getAdminOverview();
-}
-
-function findByReservationCode(code) {
-  const normalized = String(code || "").replace(/\D/g, "").slice(0, 4);
-  if (normalized.length !== 4) throw new Error("请输入四位预约码");
-  const state = readState();
-  const team = state.teams.find(
-    (item) =>
-      item.reservationCode === normalized &&
-      [TEAM_STATUS.SCHEDULED, TEAM_STATUS.ARRIVED, TEAM_STATUS.NO_SHOW].includes(item.status)
-  );
-  if (!team) throw new Error("未找到有效预约，请核对预约码");
-  return {
-    team: decorateTeam(team, state, state.currentUser)
-  };
 }
 
 function confirmArrival(teamId) {
@@ -629,7 +605,6 @@ module.exports = {
   joinTeam,
   leaveTeam,
   getAdminOverview,
-  findByReservationCode,
   confirmArrival,
   startTeam,
   endTeam,

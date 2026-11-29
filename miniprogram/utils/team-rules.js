@@ -69,9 +69,6 @@ function addMember(team, member, options = {}) {
   };
   const count = activeMembers(next).length;
   next.status = count >= 4 ? TEAM_STATUS.SCHEDULED : TEAM_STATUS.RECRUITING;
-  if (next.status === TEAM_STATUS.SCHEDULED && !next.reservationCode) {
-    next.reservationCode = options.generateCode ? options.generateCode() : "";
-  }
   return next;
 }
 
@@ -105,15 +102,6 @@ function removeMember(team, userId, now = new Date()) {
   };
 }
 
-function generateReservationCode(existingCodes = [], random = Math.random) {
-  const used = new Set(existingCodes.filter(Boolean));
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    const code = String(1000 + Math.floor(random() * 9000));
-    if (!used.has(code)) return code;
-  }
-  throw new Error("预约码生成失败");
-}
-
 function statusLabel(status) {
   return STATUS_LABELS[status] || status;
 }
@@ -133,7 +121,6 @@ module.exports = {
   canJoinTeam,
   addMember,
   removeMember,
-  generateReservationCode,
   statusLabel,
   sortTeams
 };

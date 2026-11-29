@@ -12,7 +12,7 @@
 
   <view wx:if="{{!adminAuthorized}}" class="bind-card">
     <text class="bind-card__title">绑定门店管理员</text>
-    <text class="bind-card__copy">首次使用需填写云函数中配置的管理员绑定码。绑定后，此微信可核验预约和管理牌局。</text>
+    <text class="bind-card__copy">首次使用需填写云函数中配置的管理员绑定码。绑定后，此微信可确认到店和管理牌局。</text>
     <input
       class="verify-input bind-card__input"
       password
@@ -38,7 +38,7 @@
   <view class="summary-grid">
     <view class="summary-item">
       <text class="summary-item__value">{{counts.pending}}</text>
-      <text class="summary-item__label">待核验</text>
+      <text class="summary-item__label">待到店</text>
     </view>
     <view class="summary-item">
       <text class="summary-item__value">{{counts.arrived}}</text>
@@ -75,69 +75,8 @@
     </view>
   </view>
 
-  <view class="section-head verify-head">
-    <text class="section-title">核验预约码</text>
-    <text class="section-note">四位数字</text>
-  </view>
-
-  <view class="verify-card">
-    <text class="verify-card__label">输入顾客预约码</text>
-    <view class="verify-input-row">
-      <input
-        class="verify-input"
-        type="number"
-        maxlength="4"
-        value="{{verificationCode}}"
-        placeholder="例如 6837"
-        bindinput="onCodeInput"
-        confirm-type="search"
-        bindconfirm="verifyCode"
-      />
-      <button class="verify-button" bindtap="verifyCode" loading="{{verifying}}">查询</button>
-    </view>
-    <text wx:if="{{verificationError}}" class="verify-error">{{verificationError}}</text>
-
-    <view wx:if="{{verificationTeam}}" class="verify-result">
-      <view class="verify-result__head">
-        <view>
-          <text class="verify-result__time">{{verificationTeam.timeLabel}}</text>
-          <text class="verify-result__meta">{{verificationTeam.dateLabel}} · {{verificationTeam.count}} 人</text>
-        </view>
-        <text class="verify-result__status">{{verificationTeam.statusLabel}}</text>
-      </view>
-      <text class="verify-result__team">{{verificationTeam.members[0].name}} 的牌局</text>
-      <text class="verify-result__code">预约码 {{verificationTeam.reservationCode}}</text>
-
-      <button
-        wx:if="{{verificationTeam.status === 'SCHEDULED' || verificationTeam.status === 'NO_SHOW'}}"
-        class="confirm-button"
-        bindtap="confirmArrival"
-      >
-        确认顾客到店
-      </button>
-
-      <button
-        wx:if="{{verificationTeam.status === 'ARRIVED'}}"
-        class="primary-button confirm-button"
-        bindtap="startTeam"
-        loading="{{startingTeam}}"
-      >
-        <text class="primary-button__label">开始牌局</text>
-      </button>
-
-      <button
-        wx:if="{{verificationTeam.status === 'OPEN'}}"
-        class="end-button"
-        data-id="{{verificationTeam.id}}"
-        bindtap="endTeam"
-      >
-        结束牌局
-      </button>
-    </view>
-  </view>
-
   <view class="section-head booking-head">
-    <text class="section-title">今日预约</text>
+    <text class="section-title">今日牌局</text>
     <text class="section-note">{{bookings.length}} 组</text>
   </view>
 
@@ -149,7 +88,7 @@
       </view>
       <view class="booking-row__body">
         <text class="booking-row__title">{{item.members[0].name}} 的牌局</text>
-        <text class="booking-row__state">{{item.statusLabel}}{{item.reservationCode ? ' · ' + item.reservationCode : ''}}</text>
+        <text class="booking-row__state">{{item.statusLabel}}</text>
       </view>
       <button
         wx:if="{{item.status === 'OPEN'}}"
@@ -160,12 +99,22 @@
         结束
       </button>
       <button
-        wx:elif="{{item.reservationCode}}"
+        wx:elif="{{item.status === 'ARRIVED'}}"
         class="booking-row__action"
-        data-code="{{item.reservationCode}}"
-        bindtap="fillCode"
+        data-id="{{item.id}}"
+        bindtap="startTeam"
+        loading="{{processingTeamId === item.id}}"
       >
-        核验
+        开始
+      </button>
+      <button
+        wx:elif="{{item.status === 'SCHEDULED' || item.status === 'NO_SHOW'}}"
+        class="booking-row__action"
+        data-id="{{item.id}}"
+        bindtap="confirmArrival"
+        loading="{{processingTeamId === item.id}}"
+      >
+        到店
       </button>
     </view>
   </view>

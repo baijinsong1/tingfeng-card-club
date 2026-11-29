@@ -204,28 +204,6 @@ page {
   font-size: 21rpx;
 }
 
-.verify-head {
-  margin-top: 38rpx;
-}
-
-.verify-card {
-  padding: 24rpx;
-  border-radius: 24rpx;
-  background: #ffffff;
-}
-
-.verify-card__label {
-  color: #4f5650;
-  font-size: 24rpx;
-  font-weight: 500;
-}
-
-.verify-input-row {
-  display: flex;
-  gap: 12rpx;
-  margin-top: 14rpx;
-}
-
 .verify-input {
   height: 88rpx;
   flex: 1;
@@ -254,81 +232,6 @@ page {
   margin-top: 12rpx;
   color: #bd512f;
   font-size: 22rpx;
-}
-
-.verify-result {
-  margin-top: 20rpx;
-  padding: 20rpx;
-  border-radius: 20rpx;
-  background: #f5f7f4;
-}
-
-.verify-result__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.verify-result__head > view {
-  display: flex;
-  flex-direction: column;
-  gap: 4rpx;
-}
-
-.verify-result__time {
-  color: #202622;
-  font-size: 38rpx;
-  font-weight: 600;
-}
-
-.verify-result__meta,
-.verify-result__team,
-.verify-result__code {
-  color: #707771;
-  font-size: 22rpx;
-}
-
-.verify-result__team,
-.verify-result__code {
-  display: block;
-  margin-top: 10rpx;
-}
-
-.verify-result__status {
-  color: #176b56;
-  font-size: 23rpx;
-  font-weight: 600;
-}
-
-.confirm-button {
-  display: flex !important;
-  width: 100% !important;
-  min-height: 80rpx;
-  align-items: center;
-  justify-content: center;
-  margin-top: 18rpx;
-  border-radius: 18rpx;
-  color: #ffffff;
-  font-size: 25rpx;
-  background: #176b56;
-}
-
-.primary-button.confirm-button {
-  margin-top: 16rpx;
-}
-
-.end-button {
-  display: flex !important;
-  width: 100% !important;
-  min-height: 76rpx;
-  align-items: center;
-  justify-content: center;
-  margin-top: 14rpx;
-  border: 1rpx solid #e4c7bc;
-  border-radius: 18rpx;
-  color: #bd512f;
-  font-size: 23rpx;
-  background: #fffaf7;
 }
 
 .booking-head {

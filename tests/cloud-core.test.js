@@ -35,12 +35,12 @@ test("云开发初始状态不创建包厢数据", () => {
   assert.equal(state.teams.length, 0);
 });
 
-test("云端第四人加入后成团并生成唯一预约码", () => {
+test("云端第四人加入后自动成团且不生成预约码", () => {
   const result = createFullTeam();
   const team = result.state.teams.find((item) => item.id === result.teamId);
   assert.equal(core.activeMembers(team).length, 4);
   assert.equal(team.status, core.TEAM_STATUS.SCHEDULED);
-  assert.match(team.reservationCode, /^\d{4}$/);
+  assert.equal("reservationCode" in team, false);
 });
 
 test("云端进行中用户不能再次预约，结束牌局后恢复", () => {

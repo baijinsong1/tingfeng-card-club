@@ -10,11 +10,7 @@ Page({
     counts: { pending: 0, arrived: 0, inProgress: 0 },
     clock: "",
     warning: "",
-    verificationCode: "",
-    verificationError: "",
-    verificationTeam: null,
-    verifying: false,
-    startingTeam: false,
+    processingTeamId: "",
     adminAuthorized: true,
     adminError: "",
     adminSetupCode: "",
@@ -69,66 +65,32 @@ Page({
     }
   },
 
-  onCodeInput(event) {
-    this.setData({
-      verificationCode: String(event.detail.value || "").replace(/\D/g, "").slice(0, 4),
-      verificationError: "",
-      verificationTeam: null
-    });
-  },
-
-  fillCode(event) {
-    this.setData({
-      verificationCode: event.currentTarget.dataset.code || "",
-      verificationError: "",
-      verificationTeam: null
-    });
-    wx.showToast({ title: "预约码已填入", icon: "none" });
-  },
-
-  async verifyCode() {
-    if (this.data.verifying) return;
-    this.setData({ verifying: true, verificationError: "" });
+  async confirmArrival(event) {
+    const teamId = event.currentTarget.dataset.id;
+    if (!teamId || this.data.processingTeamId) return;
+    this.setData({ processingTeamId: teamId });
     try {
-      const result = await store.findByReservationCode(this.data.verificationCode);
-      this.setData({
-        verificationTeam: result.team,
-        verifying: false
-      });
-    } catch (error) {
-      this.setData({
-        verifying: false,
-        verificationTeam: null,
-        verificationError: error.message
-      });
-    }
-  },
-
-  async confirmArrival() {
-    if (!this.data.verificationTeam) return;
-    try {
-      const team = await store.confirmArrival(this.data.verificationTeam.id);
-      this.setData({ verificationTeam: team });
+      await store.confirmArrival(teamId);
       wx.showToast({ title: "已确认到店", icon: "success" });
       await this.loadOverview();
+      this.setData({ processingTeamId: "" });
     } catch (error) {
+      this.setData({ processingTeamId: "" });
       showError(error, "确认到店失败");
     }
   },
 
-  async startTeam() {
-    if (this.data.startingTeam || !this.data.verificationTeam) return;
-    this.setData({ startingTeam: true });
+  async startTeam(event) {
+    const teamId = event.currentTarget.dataset.id;
+    if (!teamId || this.data.processingTeamId) return;
+    this.setData({ processingTeamId: teamId });
     try {
-      const team = await store.startTeam(this.data.verificationTeam.id);
-      this.setData({
-        verificationTeam: team,
-        startingTeam: false
-      });
+      await store.startTeam(teamId);
       wx.showToast({ title: "牌局已开始", icon: "success" });
       await this.loadOverview();
+      this.setData({ processingTeamId: "" });
     } catch (error) {
-      this.setData({ startingTeam: false });
+      this.setData({ processingTeamId: "" });
       showError(error, "开始牌局失败");
     }
   },
@@ -145,9 +107,6 @@ Page({
         if (!result.confirm) return;
         try {
           this.setData(await store.endTeam(teamId));
-          if (this.data.verificationTeam && this.data.verificationTeam.id === teamId) {
-            this.setData({ verificationTeam: null });
-          }
           wx.showToast({ title: "牌局已结束", icon: "success" });
         } catch (error) {
           showError(error, "结束牌局失败");

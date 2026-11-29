@@ -138,7 +138,7 @@ test("第四位顾客加入后进入我的预约", async () => {
   reservation.onLoad();
   await reservation.onShow();
   assert.equal(reservation.data.team.count, 4);
-  assert.match(reservation.data.team.reservationCode, /^\d{4}$/);
+  assert.equal("reservationCode" in reservation.data.team, false);
 });
 
 test("我的预约可以退出组队并通知管理员", async () => {
@@ -181,25 +181,31 @@ test("进行中用户在首页和组队页都被阻止再次预约", async () =>
   assert.equal(teams.data.createPanelVisible, false);
 });
 
-test("管理端填写预约码、确认到店并开始和结束牌局", async () => {
+test("管理端直接确认到店、开始和结束牌局", async () => {
   const page = loadPage("pages/admin/index.js");
   page.onLoad();
   await page.onShow();
   assert.equal("rooms" in page.data, false);
   assert.equal(page.data.notifications.length, 0);
 
-  page.onCodeInput({ detail: { value: "6837" } });
-  await page.verifyCode();
-  assert.equal(page.data.verificationTeam.reservationCode, "6837");
-  assert.equal(page.data.verificationTeam.status, "SCHEDULED");
+  const scheduled = page.data.bookings.find((item) => item.status === "SCHEDULED");
+  assert.ok(scheduled);
+  assert.equal("reservationCode" in scheduled, false);
 
-  await page.confirmArrival();
-  assert.equal(page.data.verificationTeam.status, "ARRIVED");
-  await page.startTeam();
-  assert.equal(page.data.verificationTeam.status, "OPEN");
+  const event = { currentTarget: { dataset: { id: scheduled.id } } };
+  await page.confirmArrival(event);
+  let booking = page.data.bookings.find((item) => item.id === scheduled.id);
+  assert.equal(booking.status, "ARRIVED");
+
+  await page.startTeam(event);
+  booking = page.data.bookings.find((item) => item.id === scheduled.id);
+  assert.equal(booking.status, "OPEN");
   assert.ok(calls.toasts.some((item) => String(item.title).includes("已开始")));
 
-  page.endTeam({ currentTarget: { dataset: { id: page.data.verificationTeam.id } } });
+  page.endTeam(event);
   await new Promise((resolve) => setImmediate(resolve));
-  assert.equal(page.data.verificationTeam, null);
+  assert.equal(
+    page.data.bookings.some((item) => item.id === scheduled.id),
+    false
+  );
 });

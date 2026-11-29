@@ -58,7 +58,7 @@
           ></view>
         </view>
         <view class="team-card__bottom">
-          <text>{{item.isRecruiting ? item.joinDeadlineLabel + ' 截止报名' : '预约码 ' + item.reservationCode}}</text>
+          <text>{{item.isRecruiting ? item.joinDeadlineLabel + ' 截止报名' : item.statusLabel}}</text>
           <text class="team-card__action">{{item.ctaLabel}} ›</text>
         </view>
       </view>
@@ -71,7 +71,7 @@
     <text class="empty-state__copy">你可以选择开始时间，成为第一个发起人。</text>
   </view>
 
-  <view class="simple-tip">组队成功后请按时到店，并出示四位预约码。</view>
+  <view class="simple-tip">组队成功后请按时到店，向工作人员告知预约时间。</view>
 
   <view class="teams-bottom-action">
     <button class="primary-button" bindtap="openCreatePanel">
@@ -125,7 +125,7 @@
     <view class="create-rule">
       <text>四人成团</text>
       <text>请在开始时间前到店</text>
-      <text>到店出示预约码</text>
+      <text>按预约时间到店</text>
     </view>
 
     <button class="primary-button create-confirm" bindtap="createTeam" loading="{{creating}}">

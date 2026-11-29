@@ -54,47 +54,35 @@
   font-weight: 500;
 }
 
-.code-card {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 8rpx 20rpx;
-  margin-top: 18rpx;
-  padding: 28rpx;
-  border: 1rpx solid #e1e5e1;
-  border-radius: 24rpx;
-  background: #ffffff;
-}
-
-.code-card__label {
-  color: #707771;
-  font-size: 23rpx;
-}
-
-.code-card__value {
-  grid-row: 2;
-  color: #202622;
-  font-size: 64rpx;
-  font-weight: 600;
-  letter-spacing: 8rpx;
-}
-
-.code-card__action {
-  grid-row: 1 / span 2;
-  grid-column: 2;
-  padding: 18rpx 24rpx !important;
-  border-radius: 18rpx !important;
-  color: #176b56 !important;
-  font-size: 24rpx !important;
-  background: #edf6f2 !important;
-}
-
 .info-list {
   margin-top: 18rpx;
   overflow: hidden;
   border: 1rpx solid #e1e5e1;
   border-radius: 24rpx;
   background: #ffffff;
+}
+
+.arrival-note {
+  margin-top: 18rpx;
+  padding: 24rpx;
+  border: 1rpx solid #b9dbc9;
+  border-radius: 24rpx;
+  background: #edf6f2;
+}
+
+.arrival-note__title {
+  display: block;
+  color: #202622;
+  font-size: 25rpx;
+  font-weight: 600;
+}
+
+.arrival-note__copy {
+  display: block;
+  margin-top: 8rpx;
+  color: #5f6d65;
+  font-size: 23rpx;
+  line-height: 1.55;
 }
 
 .info-row {
@@ -188,17 +176,8 @@
   margin-top: 18rpx;
 }
 
-.secondary-action {
-  display: flex !important;
-  width: 100% !important;
-  min-height: 96rpx;
-  align-items: center;
-  justify-content: center;
-  border: 1rpx solid #d9dfda;
-  border-radius: 24rpx;
-  color: #4f5650;
-  font-size: 25rpx;
-  background: #ffffff;
+.reservation-actions.is-single {
+  grid-template-columns: 1fr;
 }
 
 .compact-action {

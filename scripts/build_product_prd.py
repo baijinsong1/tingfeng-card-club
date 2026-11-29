@@ -251,7 +251,7 @@ def add_cover(document: Document) -> None:
     meta.alignment = WD_TABLE_ALIGNMENT.LEFT
     meta.autofit = False
     meta_data = (
-        ("文档版本", "V2.0 纯组队版"),
+        ("文档版本", "V2.1 现场确认版"),
         ("编制日期", "2026年11月30日"),
         ("产品形态", "微信小程序"),
         ("适用对象", "产品、设计、研发、测试及门店运营"),
@@ -446,7 +446,7 @@ def main() -> None:
     props.subject = "小程序产品需求说明"
     props.author = "听风牌社"
     props.keywords = "小程序, 棋牌室, 自助组队, 预约, 产品需求文档"
-    props.comments = "V2.0 纯组队版"
+    props.comments = "V2.1 现场确认版"
 
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     document.save(OUTPUT)

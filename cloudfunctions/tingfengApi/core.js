@@ -106,7 +106,7 @@ function normalizeState(source, now = new Date()) {
   state.version = 4;
   delete state.rooms;
   state.teams = (Array.isArray(state.teams) ? state.teams : []).map((team) => {
-    const { roomId, ...teamWithoutRoom } = team;
+    const { roomId, reservationCode, ...teamWithoutRoom } = team;
     if (
       team.status === TEAM_STATUS.RECRUITING &&
       now.getTime() >= new Date(team.joinDeadline).getTime()
@@ -175,17 +175,6 @@ function assertStartTime(startAt, now = new Date()) {
   return start;
 }
 
-function generateReservationCode(teams, random = Math.random) {
-  const used = new Set(
-    teams.map((team) => team.reservationCode).filter(Boolean)
-  );
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    const code = String(1000 + Math.floor(random() * 9000));
-    if (!used.has(code)) return code;
-  }
-  throw operationError("CODE_GENERATION_FAILED", "预约码生成失败，请重试");
-}
-
 function addNotification(state, notification, now) {
   state.notifications.unshift({
     id: `notice-${now.getTime()}-${Math.floor(Math.random() * 100000)}`,
@@ -205,7 +194,6 @@ function makeEvent(channel, type, team, title, detail, page = "") {
     detail,
     page,
     startAt: team.startAt,
-    reservationCode: team.reservationCode || "",
     memberIds: activeMembers(team).map((member) => member.id)
   };
 }
@@ -226,7 +214,6 @@ function createTeam(state, user, payload, now = new Date()) {
         joinedAt: now.toISOString()
       }
     ],
-    reservationCode: "",
     createdAt: now.toISOString(),
     arrivedAt: "",
     openedAt: ""
@@ -286,7 +273,6 @@ function joinTeam(state, user, payload, now = new Date()) {
   const count = activeMembers(team).length;
   if (count >= 4) {
     team.status = TEAM_STATUS.SCHEDULED;
-    team.reservationCode = team.reservationCode || generateReservationCode(state.teams);
   }
 
   const isFull = count >= 4;
@@ -298,7 +284,7 @@ function joinTeam(state, user, payload, now = new Date()) {
       teamId: team.id,
       title: isFull ? "组队成功" : "新的预约",
       message: isFull
-        ? `${activeMembers(team)[0].name} 的 ${chinaTimeLabel(team.startAt)} 牌局已满 4 人，预约码 ${team.reservationCode}。`
+        ? `${activeMembers(team)[0].name} 的 ${chinaTimeLabel(team.startAt)} 牌局已满 4 人。`
         : `${user.name} 加入了 ${chinaTimeLabel(team.startAt)} 的牌局，当前 ${count}/4。`
     },
     now
@@ -311,7 +297,7 @@ function joinTeam(state, user, payload, now = new Date()) {
       team,
       isFull ? "组队成功" : "新的预约",
       isFull
-        ? `预约码 ${team.reservationCode}，请准备接待`
+        ? "四人已经到齐，请准备接待"
         : `${user.name} 已加入，当前 ${count}/4`,
       "/pages/admin/index"
     )
@@ -323,7 +309,7 @@ function joinTeam(state, user, payload, now = new Date()) {
         "TEAM_FULL",
         team,
         "组队成功",
-        `预约码 ${team.reservationCode}，请按时到店`,
+        "四人已经到齐，请按时到店",
         "/pages/reservation/index"
       )
     );
@@ -389,24 +375,6 @@ function leaveTeam(state, user, payload, now = new Date()) {
       ]
     }
   };
-}
-
-function findByReservationCode(state, payload) {
-  const code = String(payload.code || "").replace(/\D/g, "").slice(0, 4);
-  if (code.length !== 4) {
-    throw operationError("INVALID_CODE", "请输入四位预约码");
-  }
-  const team = state.teams.find(
-    (item) =>
-      item.reservationCode === code &&
-      [TEAM_STATUS.SCHEDULED, TEAM_STATUS.ARRIVED, TEAM_STATUS.NO_SHOW].includes(
-        item.status
-      )
-  );
-  if (!team) {
-    throw operationError("NOT_FOUND", "未找到有效预约，请核对预约码");
-  }
-  return { state, result: { teamId: team.id } };
 }
 
 function confirmArrival(state, payload, now = new Date()) {
@@ -565,11 +533,9 @@ module.exports = {
   normalizeState,
   assertCanBook,
   assertStartTime,
-  generateReservationCode,
   createTeam,
   joinTeam,
   leaveTeam,
-  findByReservationCode,
   confirmArrival,
   startTeam,
   endTeam,

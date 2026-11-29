@@ -117,18 +117,17 @@ function templateData(event) {
     title: fieldKey("SUBSCRIBE_TITLE_FIELD", "thing1"),
     time: fieldKey("SUBSCRIBE_TIME_FIELD", "time2"),
     detail: fieldKey("SUBSCRIBE_DETAIL_FIELD", "thing3"),
-    code: fieldKey("SUBSCRIBE_CODE_FIELD", "thing4")
+    action: fieldKey(
+      "SUBSCRIBE_ACTION_FIELD",
+      process.env.SUBSCRIBE_CODE_FIELD || "thing4"
+    )
   };
   const data = {
     [keys.title]: { value: clampThing(event.title) },
     [keys.time]: { value: core.chinaDateTimeLabel(event.startAt) },
     [keys.detail]: { value: clampThing(event.detail) }
   };
-  data[keys.code] = {
-    value: clampThing(
-      event.reservationCode ? `预约码${event.reservationCode}` : "到店核验"
-    )
-  };
+  data[keys.action] = { value: "请按时到店" };
   return data;
 }
 
@@ -316,14 +315,6 @@ async function dispatch({ action, payload, userId }) {
     return {
       state: core.publicState(transaction.state, userId, true),
       dateKey: core.chinaDateKey(new Date())
-    };
-  }
-
-  if (action === "findByReservationCode") {
-    const output = core.findByReservationCode(adminState, payload);
-    return {
-      state: core.publicState(output.state, userId, true),
-      teamId: output.result.teamId
     };
   }
 

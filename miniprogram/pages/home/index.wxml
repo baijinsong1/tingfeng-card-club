@@ -11,7 +11,7 @@
 
   <view class="home-intro">
     <text class="home-intro__title">想打牌，先找一桌</text>
-    <text class="home-intro__copy">选一个时间，四个人成团。到店出示预约码即可。</text>
+    <text class="home-intro__copy">选一个时间，四个人成团。按预约时间到店即可。</text>
   </view>
 
   <button class="primary-action {{bookingBlocked ? 'is-blocked' : ''}}" bindtap="startBooking">
@@ -49,9 +49,9 @@
     </view>
     <view class="guide-step">
       <text class="guide-step__number">3</text>
-      <text class="guide-step__title">到店出示预约码</text>
+      <text class="guide-step__title">按时间到店</text>
     </view>
   </view>
 
-  <view class="home-tip">组队成功后请按预约时间到店，由门店工作人员现场安排。</view>
+  <view class="home-tip">到店后向工作人员告知预约时间，工作人员会现场安排。</view>
 </view>
