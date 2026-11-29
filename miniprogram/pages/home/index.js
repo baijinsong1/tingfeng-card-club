@@ -85,7 +85,7 @@ Page({
     return {
       title: "来听风牌社组一局",
       path: "/pages/home/index",
-      imageUrl: "/assets/tingfeng-avatar-512.png"
+      imageUrl: "/assets/tingfeng-share.jpg"
     };
   }
 });

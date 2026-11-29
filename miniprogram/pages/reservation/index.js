@@ -65,7 +65,7 @@ Page({
     return {
       title: team ? `${team.dateShort} ${team.timeLabel}，来听风牌社开局` : "来听风牌社组一局",
       path: "/pages/home/index",
-      imageUrl: "/assets/tingfeng-avatar-512.png"
+      imageUrl: "/assets/tingfeng-share.jpg"
     };
   }
 });

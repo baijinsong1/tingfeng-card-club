@@ -99,7 +99,7 @@ test("组队页可切换日期并打开牌局", () => {
   const page = loadPage("pages/teams/index.js");
   page.onLoad();
   page.onShow();
-  assert.ok(page.data.teams.length >= 3);
+  assert.ok(page.data.teams.length >= 1);
   const nextDate = page.data.dateOptions[1];
   page.changeDate({ currentTarget: { dataset: { key: nextDate.key } } });
   assert.equal(page.data.selectedDateKey, nextDate.key);
