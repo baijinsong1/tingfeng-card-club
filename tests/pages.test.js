@@ -85,44 +85,44 @@ test.after(() => {
   global.setTimeout = realSetTimeout;
 });
 
-test("首页页面加载五间包厢和独立组队入口", () => {
+test("首页页面加载五间包厢和独立组队入口", async () => {
   const page = loadPage("pages/home/index.js");
   page.onLoad();
-  page.onShow();
+  await page.onShow();
   assert.equal(page.data.rooms.length, 5);
   assert.equal(page.data.availableCount, 2);
   page.goTeams();
   assert.equal(calls.navigations[0].url, "/pages/teams/index");
 });
 
-test("组队页可切换日期并打开牌局", () => {
+test("组队页可切换日期并打开牌局", async () => {
   const page = loadPage("pages/teams/index.js");
   page.onLoad();
-  page.onShow();
+  await page.onShow();
   if (!page.data.teams.length) {
-    page.changeDate({
+    await page.changeDate({
       currentTarget: { dataset: { key: page.data.dateOptions[1].key } }
     });
   }
   assert.ok(page.data.teams.length >= 1);
   const nextDate = page.data.dateOptions[1];
-  page.changeDate({ currentTarget: { dataset: { key: nextDate.key } } });
+  await page.changeDate({ currentTarget: { dataset: { key: nextDate.key } } });
   assert.equal(page.data.selectedDateKey, nextDate.key);
 });
 
-test("组队页可以用快捷面板创建无包厢牌局", () => {
+test("组队页可以用快捷面板创建无包厢牌局", async () => {
   const page = loadPage("pages/teams/index.js");
   page.onLoad();
-  page.onShow();
+  await page.onShow();
   page.openCreatePanel();
   assert.equal(page.data.createPanelVisible, true);
   assert.ok(page.data.createTimeSlots.length > 0);
   assert.ok(page.data.createTime);
-  page.createTeam();
+  await page.createTeam();
   assert.ok(calls.navigations.some((item) => item.type === "navigateTo" && item.url.includes("/pages/detail/index")));
 });
 
-test("第四位顾客加入后进入我的预约", () => {
+test("第四位顾客加入后进入我的预约", async () => {
   const options = store.getTeams().dateOptions;
   const recruiting = options
     .flatMap((option) => store.getTeams(option.key).teams)
@@ -130,24 +130,24 @@ test("第四位顾客加入后进入我的预约", () => {
   assert.ok(recruiting);
   const page = loadPage("pages/detail/index.js");
   page.onLoad({ id: recruiting.id });
-  page.onShow();
+  await page.onShow();
   assert.equal(page.data.team.count, 3);
-  page.joinTeam();
+  await page.joinTeam();
   assert.ok(calls.navigations.some((item) => item.type === "switchTab" && item.url === "/pages/reservation/index"));
 
   const reservation = loadPage("pages/reservation/index.js");
   reservation.onLoad();
-  reservation.onShow();
+  await reservation.onShow();
   assert.equal(reservation.data.team.count, 4);
   assert.match(reservation.data.team.reservationCode, /^\d{4}$/);
 });
 
-test("我的预约可以退出组队并通知管理员", () => {
+test("我的预约可以退出组队并通知管理员", async () => {
   const page = loadPage("pages/reservation/index.js");
   page.onLoad();
-  page.onShow();
+  await page.onShow();
   assert.equal(page.data.team.status, "SCHEDULED");
-  page.exitTeam();
+  await page.exitTeam();
   assert.equal(page.data.team, null);
   assert.ok(
     store
@@ -161,14 +161,14 @@ test("我的预约可以退出组队并通知管理员", () => {
   );
 });
 
-test("已开台用户在首页和组队页都被阻止再次预约", () => {
+test("已开台用户在首页和组队页都被阻止再次预约", async () => {
   const myTeam = store.getMyReservation().team;
   store.confirmArrival(myTeam.id);
   store.openTeamInRoom(myTeam.id, "2");
 
   const home = loadPage("pages/home/index.js");
   home.onLoad();
-  home.onShow();
+  await home.onShow();
   assert.equal(home.data.bookingBlocked, true);
   const navigationCount = calls.navigations.length;
   home.startBooking();
@@ -176,30 +176,30 @@ test("已开台用户在首页和组队页都被阻止再次预约", () => {
 
   const teams = loadPage("pages/teams/index.js");
   teams.onLoad();
-  teams.onShow();
+  await teams.onShow();
   assert.ok(teams.data.activeTable);
   teams.openCreatePanel();
   assert.equal(teams.data.createPanelVisible, false);
 });
 
-test("管理端填写预约码、确认到店并选择包厢开台", () => {
+test("管理端填写预约码、确认到店并选择包厢开台", async () => {
   const page = loadPage("pages/admin/index.js");
   page.onLoad();
-  page.onShow();
+  await page.onShow();
   assert.equal(page.data.rooms.length, 5);
   assert.equal(page.data.notifications.length, 0);
 
   page.onCodeInput({ detail: { value: "6837" } });
-  page.verifyCode();
+  await page.verifyCode();
   assert.equal(page.data.verificationTeam.reservationCode, "6837");
   assert.equal(page.data.verificationTeam.status, "SCHEDULED");
 
-  page.confirmArrival();
+  await page.confirmArrival();
   assert.equal(page.data.verificationTeam.status, "ARRIVED");
   assert.equal(page.data.availableRooms.length, 2);
 
   page.selectRoom({ currentTarget: { dataset: { id: "2" } } });
-  page.confirmOpen();
+  await page.confirmOpen();
   const home = store.getHomeData();
   assert.equal(home.availableCount, 1);
   assert.ok(calls.toasts.some((item) => String(item.title).includes("已开台")));

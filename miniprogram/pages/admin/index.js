@@ -17,7 +17,12 @@ Page({
     availableRooms: [],
     selectedRoomId: "",
     verifying: false,
-    confirmingOpen: false
+    confirmingOpen: false,
+    adminAuthorized: true,
+    adminError: "",
+    adminSetupCode: "",
+    bindingAdmin: false,
+    adminSubscribed: false
   },
 
   onLoad() {
@@ -28,14 +33,25 @@ Page({
     });
   },
 
-  onShow() {
-    this.loadOverview();
+  async onShow() {
+    await this.loadOverview();
   },
 
-  loadOverview() {
+  async loadOverview() {
     try {
-      this.setData(store.getAdminOverview());
+      this.setData({
+        ...(await store.getAdminOverview()),
+        adminAuthorized: true,
+        adminError: ""
+      });
     } catch (error) {
+      if (error.code === "NOT_ADMIN") {
+        this.setData({
+          adminAuthorized: false,
+          adminError: error.message
+        });
+        return;
+      }
       showError(error, "管理数据加载失败");
     }
   },
@@ -48,9 +64,9 @@ Page({
     }
   },
 
-  markNotificationsRead() {
+  async markNotificationsRead() {
     try {
-      this.setData(store.markAdminNotificationsRead());
+      this.setData(await store.markAdminNotificationsRead());
     } catch (error) {
       showError(error, "消息状态更新失败");
     }
@@ -73,11 +89,11 @@ Page({
     wx.showToast({ title: "预约码已填入", icon: "none" });
   },
 
-  verifyCode() {
+  async verifyCode() {
     if (this.data.verifying) return;
     this.setData({ verifying: true, verificationError: "" });
     try {
-      const result = store.findByReservationCode(this.data.verificationCode);
+      const result = await store.findByReservationCode(this.data.verificationCode);
       this.setData({
         verificationTeam: result.team,
         availableRooms: result.rooms.filter((room) => room.status === "AVAILABLE"),
@@ -93,13 +109,13 @@ Page({
     }
   },
 
-  confirmArrival() {
+  async confirmArrival() {
     if (!this.data.verificationTeam) return;
     try {
-      const team = store.confirmArrival(this.data.verificationTeam.id);
+      const team = await store.confirmArrival(this.data.verificationTeam.id);
       this.setData({ verificationTeam: team });
       wx.showToast({ title: "已确认到店", icon: "success" });
-      this.loadOverview();
+      await this.loadOverview();
     } catch (error) {
       showError(error, "确认到店失败");
     }
@@ -109,7 +125,7 @@ Page({
     this.setData({ selectedRoomId: String(event.currentTarget.dataset.id) });
   },
 
-  confirmOpen() {
+  async confirmOpen() {
     if (this.data.confirmingOpen || !this.data.verificationTeam) return;
     if (!this.data.selectedRoomId) {
       wx.showToast({ title: "请选择空闲包厢", icon: "none" });
@@ -119,15 +135,15 @@ Page({
     try {
       let team = this.data.verificationTeam;
       if (team.status === "SCHEDULED" || team.status === "NO_SHOW") {
-        team = store.confirmArrival(team.id);
+        team = await store.confirmArrival(team.id);
       }
-      const result = store.openTeamInRoom(team.id, this.data.selectedRoomId);
+      const result = await store.openTeamInRoom(team.id, this.data.selectedRoomId);
       this.setData({
         verificationTeam: result.team,
         confirmingOpen: false
       });
       wx.showToast({ title: `${result.room.name}已开台`, icon: "success" });
-      this.loadOverview();
+      await this.loadOverview();
     } catch (error) {
       this.setData({ confirmingOpen: false });
       showError(error, "开台失败");
@@ -144,10 +160,10 @@ Page({
       content: `确认将 ${room.name} 设为“${nextStatus === "AVAILABLE" ? "未开台" : "已开台"}”吗？`,
       confirmText: "确认",
       confirmColor: "#176B56",
-      success: (result) => {
+      success: async (result) => {
         if (!result.confirm) return;
         try {
-          this.setData(store.setRoomStatus(id, nextStatus));
+          this.setData(await store.setRoomStatus(id, nextStatus));
           wx.showToast({ title: "已更新", icon: "success" });
         } catch (error) {
           showError(error, "更新失败");
@@ -156,8 +172,48 @@ Page({
     });
   },
 
-  onPullDownRefresh() {
-    this.loadOverview();
+  onAdminCodeInput(event) {
+    this.setData({
+      adminSetupCode: String(event.detail.value || ""),
+      adminError: ""
+    });
+  },
+
+  async bindAdmin() {
+    if (this.data.bindingAdmin) return;
+    if (!this.data.adminSetupCode) {
+      wx.showToast({ title: "请输入管理员绑定码", icon: "none" });
+      return;
+    }
+    this.setData({ bindingAdmin: true, adminError: "" });
+    try {
+      await store.bindAdmin(this.data.adminSetupCode);
+      this.setData({ bindingAdmin: false, adminSetupCode: "" });
+      wx.showToast({ title: "管理员绑定成功", icon: "none" });
+      await this.loadOverview();
+    } catch (error) {
+      this.setData({
+        bindingAdmin: false,
+        adminError: error.message
+      });
+    }
+  },
+
+  async enableAdminNotifications() {
+    try {
+      const result = await store.requestAdminSubscription();
+      this.setData({ adminSubscribed: result.ok });
+      wx.showToast({
+        title: result.ok ? "已开启管理通知" : result.reason,
+        icon: "none"
+      });
+    } catch (error) {
+      showError(error, "开启管理通知失败");
+    }
+  },
+
+  async onPullDownRefresh() {
+    await this.loadOverview();
     wx.stopPullDownRefresh();
   }
 });

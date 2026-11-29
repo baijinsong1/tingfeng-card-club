@@ -59,6 +59,7 @@
   "appid": "wxfa649d5d5a2f8e03",
   "projectname": "tingfeng-club-miniprogram",
   "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
   "simulatorType": "wechat",
   "simulatorPluginLibVersion": {},
   "condition": {},

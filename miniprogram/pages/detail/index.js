@@ -19,13 +19,13 @@ Page({
     wx.showShareMenu({ menus: ["shareAppMessage"] });
   },
 
-  onShow() {
-    this.loadTeam();
+  async onShow() {
+    await this.loadTeam();
   },
 
-  loadTeam() {
+  async loadTeam() {
     try {
-      const result = store.getTeam(this.data.teamId);
+      const result = await store.getTeam(this.data.teamId);
       this.setData({
         team: result.team,
         activeTable: result.activeTable,
@@ -47,7 +47,7 @@ Page({
     }
   },
 
-  joinTeam() {
+  async joinTeam() {
     if (this.data.joining || !this.data.team) return;
     if (this.data.activeTable) {
       wx.showToast({
@@ -59,7 +59,12 @@ Page({
     if (!this.data.team.isRecruiting) return;
     this.setData({ joining: true });
     try {
-      const team = store.joinTeam(this.data.team.id);
+      try {
+        await store.requestUserSubscription();
+      } catch (subscriptionError) {
+        console.warn("Subscribe message request skipped", subscriptionError);
+      }
+      const team = await store.joinTeam(this.data.team.id);
       wx.showToast({
         title: team.isFull ? "四位到齐，预约已成团" : "已加入牌局",
         icon: "none"

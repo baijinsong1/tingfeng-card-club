@@ -8,10 +8,18 @@ module.exports = {
     joinCutoffMinutes: 15,
     bookingDays: 3
   },
+  cloud: {
+    enabled: true,
+    environmentId: "",
+    functionName: "tingfengApi"
+  },
+  subscriptions: {
+    adminTemplateId: "",
+    teamTemplateId: ""
+  },
   features: {
-    localDemoData: true,
     adminEntryEnabled: true,
-    cloudSyncEnabled: false
+    localDemoFallback: true
   },
   copy: {
     roomStatusTip: "组队预约不指定房间，到店后由管理员根据现场房态协调。",

@@ -14,14 +14,14 @@ Page({
     this.setData({ statusBarHeight: getLayoutMetrics().statusBarHeight });
   },
 
-  onShow() {
+  async onShow() {
     syncTabBar(this, 2);
-    this.loadReservation();
+    await this.loadReservation();
   },
 
-  loadReservation() {
+  async loadReservation() {
     try {
-      const result = store.getMyReservation();
+      const result = await store.getMyReservation();
       this.setData({
         team: result.team,
         loading: false
@@ -53,28 +53,29 @@ Page({
     wx.switchTab({ url: "/pages/teams/index" });
   },
 
-  exitTeam() {
+  async exitTeam() {
     const team = this.data.team;
     if (!team) return;
-    wx.showModal({
-      title: "退出组队",
-      content: "退出后会释放你的座位，并通知管理员。若队伍还有三人，将重新等待补位。",
-      confirmText: "确认退出",
-      confirmColor: "#BD512F",
-      success: (result) => {
-        if (!result.confirm) return;
-        try {
-          store.leaveTeam(team.id);
-          this.setData({ team: null });
-          wx.showToast({ title: "已退出并通知管理员", icon: "none" });
-          setTimeout(() => {
-            wx.switchTab({ url: "/pages/teams/index" });
-          }, 500);
-        } catch (error) {
-          showError(error, "退出组队失败");
-        }
-      }
+    const result = await new Promise((resolve) => {
+      wx.showModal({
+        title: "退出组队",
+        content: "退出后会释放你的座位，并通知管理员。若队伍还有三人，将重新等待补位。",
+        confirmText: "确认退出",
+        confirmColor: "#BD512F",
+        success: resolve
+      });
     });
+    if (!result.confirm) return;
+    try {
+      await store.leaveTeam(team.id);
+      this.setData({ team: null });
+      wx.showToast({ title: "已退出并通知管理员", icon: "none" });
+      setTimeout(() => {
+        wx.switchTab({ url: "/pages/teams/index" });
+      }, 500);
+    } catch (error) {
+      showError(error, "退出组队失败");
+    }
   },
 
   goHome() {
@@ -85,8 +86,20 @@ Page({
     wx.navigateTo({ url: "/pages/admin/index" });
   },
 
-  onPullDownRefresh() {
-    this.loadReservation();
+  async enableNotifications() {
+    try {
+      const result = await store.requestUserSubscription();
+      wx.showToast({
+        title: result.ok ? "已开启预约通知" : result.reason,
+        icon: "none"
+      });
+    } catch (error) {
+      showError(error, "开启通知失败");
+    }
+  },
+
+  async onPullDownRefresh() {
+    await this.loadReservation();
     wx.stopPullDownRefresh();
   },
 

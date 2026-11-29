@@ -10,6 +10,31 @@
     <text class="admin-clock">{{clock}}</text>
   </view>
 
+  <view wx:if="{{!adminAuthorized}}" class="bind-card">
+    <text class="bind-card__title">绑定门店管理员</text>
+    <text class="bind-card__copy">首次使用需填写云函数中配置的管理员绑定码。绑定后，此微信可核验预约和开台。</text>
+    <input
+      class="verify-input bind-card__input"
+      password
+      value="{{adminSetupCode}}"
+      placeholder="输入管理员绑定码"
+      bindinput="onAdminCodeInput"
+    />
+    <text wx:if="{{adminError}}" class="verify-error">{{adminError}}</text>
+    <button class="verify-button bind-card__button" bindtap="bindAdmin" loading="{{bindingAdmin}}">
+      确认绑定
+    </button>
+  </view>
+
+  <block wx:else>
+  <button
+    class="notice-subscribe {{adminSubscribed ? 'is-on' : ''}}"
+    bindtap="enableAdminNotifications"
+    disabled="{{adminSubscribed}}"
+  >
+    {{adminSubscribed ? '微信管理通知已开启' : '开启微信管理通知'}}
+  </button>
+
   <view class="summary-grid">
     <view class="summary-item">
       <text class="summary-item__value">{{counts.available}}</text>
@@ -163,4 +188,5 @@
       </button>
     </view>
   </view>
+  </block>
 </view>

@@ -169,6 +169,18 @@
   background: #dce1dc;
 }
 
+.notification-action {
+  display: block !important;
+  width: 100% !important;
+  min-height: 76rpx;
+  margin-top: 2rpx;
+  border: 1rpx solid #b9dbc9;
+  border-radius: 18rpx;
+  color: #176b56;
+  font-size: 23rpx;
+  background: #edf6f2;
+}
+
 .reservation-actions {
   display: grid;
   grid-template-columns: 1fr 1.4fr;

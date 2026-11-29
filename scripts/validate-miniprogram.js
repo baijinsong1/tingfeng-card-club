@@ -64,7 +64,9 @@ const jsonFiles = [
   "project.config.json",
   "package.json",
   "miniprogram/app.json",
-  "miniprogram/sitemap.json"
+  "miniprogram/sitemap.json",
+  "cloudfunctions/tingfengApi/package.json",
+  "cloudfunctions/tingfengApi/config.json"
 ];
 jsonFiles.forEach(checkJson);
 
@@ -87,12 +89,14 @@ app.tabBar.list.forEach((item) => {
 const allFiles = [];
 function walk(directory) {
   fs.readdirSync(directory, { withFileTypes: true }).forEach((entry) => {
+    if (entry.isDirectory() && entry.name === "node_modules") return;
     const absolute = path.join(directory, entry.name);
     if (entry.isDirectory()) walk(absolute);
     else allFiles.push(absolute);
   });
 }
 walk(root);
+walk(path.join(projectRoot, "cloudfunctions"));
 
 allFiles.filter((file) => file.endsWith(".js")).forEach((file) => {
   checkJavaScript(path.relative(projectRoot, file));

@@ -56,6 +56,10 @@
     </view>
   </view>
 
+  <button class="notification-action" bindtap="enableNotifications">
+    开启微信预约通知
+  </button>
+
   <view class="reservation-actions">
     <button class="secondary-action" bindtap="contactStore">联系门店</button>
     <button class="primary-button compact-action" bindtap="copyCode">

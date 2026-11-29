@@ -2,7 +2,9 @@ const store = require("./services/store");
 
 App({
   onLaunch() {
-    store.bootstrap();
+    Promise.resolve(store.bootstrap()).catch((error) => {
+      console.error("云开发初始化失败", error);
+    });
   },
 
   globalData: {

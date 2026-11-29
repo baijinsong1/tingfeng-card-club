@@ -24,14 +24,14 @@ Page({
     this.setData({ statusBarHeight: getLayoutMetrics().statusBarHeight });
   },
 
-  onShow() {
+  async onShow() {
     syncTabBar(this, 1);
-    this.loadTeams(this.data.selectedDateKey);
+    await this.loadTeams(this.data.selectedDateKey);
   },
 
-  loadTeams(dateKey) {
+  async loadTeams(dateKey) {
     try {
-      const data = store.getTeams(dateKey);
+      const data = await store.getTeams(dateKey);
       const selected = data.dateOptions.find((item) => item.active) || data.dateOptions[0];
       this.setData({
         ...data,
@@ -42,8 +42,8 @@ Page({
     }
   },
 
-  changeDate(event) {
-    this.loadTeams(event.currentTarget.dataset.key);
+  async changeDate(event) {
+    await this.loadTeams(event.currentTarget.dataset.key);
   },
 
   openTeam(event) {
@@ -128,7 +128,7 @@ Page({
     });
   },
 
-  createTeam() {
+  async createTeam() {
     if (this.data.creating) return;
     if (!this.data.createTime) {
       wx.showToast({ title: "请选择开始时间", icon: "none" });
@@ -139,7 +139,12 @@ Page({
     );
     this.setData({ creating: true });
     try {
-      const team = store.createTeam(
+      try {
+        await store.requestUserSubscription();
+      } catch (subscriptionError) {
+        console.warn("Subscribe message request skipped", subscriptionError);
+      }
+      const team = await store.createTeam(
         date.combineDateAndTime(selectedDate.date, this.data.createTime)
       );
       this.setData({ createPanelVisible: false, creating: false });
@@ -151,8 +156,8 @@ Page({
     }
   },
 
-  onPullDownRefresh() {
-    this.loadTeams(this.data.selectedDateKey);
+  async onPullDownRefresh() {
+    await this.loadTeams(this.data.selectedDateKey);
     wx.stopPullDownRefresh();
   }
 });

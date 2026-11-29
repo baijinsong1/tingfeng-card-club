@@ -19,11 +19,64 @@ page {
   font-size: 24rpx;
 }
 
+.bind-card {
+  margin-top: 30rpx;
+  padding: 28rpx;
+  border-radius: 24rpx;
+  background: #ffffff;
+}
+
+.bind-card__title {
+  display: block;
+  color: #202622;
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.bind-card__copy {
+  display: block;
+  margin-top: 12rpx;
+  color: #6f756f;
+  font-size: 23rpx;
+  line-height: 1.65;
+}
+
+.bind-card__input {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 20rpx;
+}
+
+.bind-card__button {
+  width: 100% !important;
+  margin-top: 16rpx;
+}
+
+.notice-subscribe {
+  display: flex !important;
+  width: 100% !important;
+  min-height: 76rpx;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20rpx;
+  border: 1rpx solid #b9dbc9;
+  border-radius: 18rpx;
+  color: #176b56;
+  font-size: 23rpx;
+  background: #edf6f2;
+}
+
+.notice-subscribe.is-on {
+  color: #6f756f;
+  border-color: #dfe5df;
+  background: #ffffff;
+}
+
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12rpx;
-  margin-top: 22rpx;
+  margin-top: 16rpx;
 }
 
 .summary-item {

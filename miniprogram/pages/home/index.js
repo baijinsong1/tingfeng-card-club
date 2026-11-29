@@ -18,19 +18,19 @@ Page({
     this.setData({ statusBarHeight: getLayoutMetrics().statusBarHeight });
   },
 
-  onShow() {
+  async onShow() {
     this.setData({ statusBarHeight: getLayoutMetrics().statusBarHeight });
     wx.setNavigationBarColor({
       frontColor: "#000000",
       backgroundColor: "#F7F1E6"
     });
     syncTabBar(this, 0);
-    this.refresh();
+    await this.refresh();
   },
 
-  refresh() {
+  async refresh() {
     try {
-      const data = store.refreshHomeData();
+      const data = await store.refreshHomeData();
       const blocked = Boolean(data.myTeam && (data.myTeam.isArrived || data.myTeam.isOpen));
       this.setData({
         ...data,
@@ -87,8 +87,8 @@ Page({
     wx.navigateTo({ url: `/pages/detail/index?id=${team.id}` });
   },
 
-  onPullDownRefresh() {
-    this.refresh();
+  async onPullDownRefresh() {
+    await this.refresh();
     wx.stopPullDownRefresh();
   },
 
