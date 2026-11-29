@@ -1,0 +1,41 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/teams/index",
+    "pages/create/index",
+    "pages/detail/index",
+    "pages/reservation/index",
+    "pages/admin/index"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "听风牌社",
+    "backgroundColor": "#F7F1E6",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8B8C84",
+    "selectedColor": "#123B34",
+    "backgroundColor": "#FFFCF6",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/teams/index",
+        "text": "组队"
+      },
+      {
+        "pagePath": "pages/reservation/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

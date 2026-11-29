@@ -1,0 +1,75 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const storage = new Map();
+global.wx = {
+  getStorageSync(key) {
+    return storage.get(key);
+  },
+  setStorageSync(key, value) {
+    storage.set(key, JSON.parse(JSON.stringify(value)));
+  }
+};
+
+const store = require("../miniprogram/services/store");
+const { TEAM_STATUS, ROOM_STATUS } = require("../miniprogram/utils/team-rules");
+
+test.beforeEach(() => {
+  storage.clear();
+  store.resetDemoData();
+});
+
+test("首页固定返回五间包厢", () => {
+  const home = store.getHomeData();
+  assert.equal(home.rooms.length, 5);
+  assert.equal(home.rooms.filter((room) => room.status === ROOM_STATUS.AVAILABLE).length, 2);
+});
+
+test("我的预约返回四人已预约牌局和预约码", () => {
+  const reservation = store.getMyReservation();
+  assert.ok(reservation.team);
+  assert.equal(reservation.team.status, TEAM_STATUS.SCHEDULED);
+  assert.equal(reservation.team.count, 4);
+  assert.equal(reservation.team.reservationCode, "6837");
+  assert.equal(reservation.team.roomId, "");
+});
+
+test("管理端可按预约码查询、确认到店并分房开台", () => {
+  const found = store.findByReservationCode("6837");
+  assert.equal(found.team.reservationCode, "6837");
+  assert.equal(found.team.roomId, "");
+
+  const arrived = store.confirmArrival(found.team.id);
+  assert.equal(arrived.status, TEAM_STATUS.ARRIVED);
+
+  const opened = store.openTeamInRoom(found.team.id, "2");
+  assert.equal(opened.team.status, TEAM_STATUS.OPEN);
+  assert.equal(opened.room.status, ROOM_STATUS.OCCUPIED);
+
+  const admin = store.getAdminOverview();
+  assert.equal(admin.counts.available, 1);
+});
+
+test("错误预约码会给出明确错误", () => {
+  assert.throws(
+    () => store.findByReservationCode("0000"),
+    /未找到有效预约/
+  );
+  assert.throws(
+    () => store.findByReservationCode("12"),
+    /请输入四位预约码/
+  );
+});
+
+test("组队创建不写入任何包厢", () => {
+  const before = store.getHomeData();
+  const startAt = new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString();
+  const team = store.createTeam(startAt);
+  const after = store.getHomeData();
+  assert.equal(team.roomId, "");
+  assert.equal(team.status, TEAM_STATUS.RECRUITING);
+  assert.deepEqual(
+    before.rooms.map((room) => room.status),
+    after.rooms.map((room) => room.status)
+  );
+});

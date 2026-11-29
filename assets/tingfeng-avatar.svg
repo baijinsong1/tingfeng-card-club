@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="43%" r="72%">
+      <stop offset="0%" stop-color="#21564d"/>
+      <stop offset="58%" stop-color="#123c35"/>
+      <stop offset="100%" stop-color="#082722"/>
+    </radialGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#fff8e9"/>
+      <stop offset="100%" stop-color="#ead8b4"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f1d69a"/>
+      <stop offset="50%" stop-color="#c99b50"/>
+      <stop offset="100%" stop-color="#f0d28f"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#03130f" flood-opacity="0.48"/>
+    </filter>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <clipPath id="avatarClip">
+      <rect width="1024" height="1024" rx="190"/>
+    </clipPath>
+  </defs>
+
+  <!-- Full-bleed background: safe for square display and circular platform crops. -->
+  <g>
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <circle cx="512" cy="475" r="345" fill="#2c6a5e" opacity="0.22" filter="url(#softGlow)"/>
+
+    <!-- Quiet compass marks keep the mark lively at large sizes. -->
+    <g stroke="#e7cf9c" stroke-linecap="round">
+      <path d="M512 96v32" stroke-width="4" opacity="0.42"/>
+      <path d="M512 896v32" stroke-width="4" opacity="0.42"/>
+      <path d="M192 512h32" stroke-width="4" opacity="0.28"/>
+      <path d="M800 512h32" stroke-width="4" opacity="0.28"/>
+    </g>
+
+    <!-- Gold frame, sized to remain clear inside a circular platform crop. -->
+    <circle cx="512" cy="512" r="427" fill="none" stroke="url(#gold)" stroke-width="8" opacity="0.88"/>
+    <circle cx="512" cy="512" r="403" fill="none" stroke="#f4e6c8" stroke-width="2" opacity="0.32"/>
+    <g fill="#f4e6c8">
+      <circle cx="512" cy="85" r="7" opacity="0.88"/>
+      <circle cx="512" cy="939" r="7" opacity="0.88"/>
+      <circle cx="85" cy="512" r="7" opacity="0.52"/>
+      <circle cx="939" cy="512" r="7" opacity="0.52"/>
+    </g>
+
+    <!-- Wind trails sit behind the cards, so the cards appear to catch the wind. -->
+    <g fill="none" stroke="url(#gold)" stroke-linecap="round">
+      <path d="M208 407c50-55 91-38 127-10 39 30 76 17 100-13 22-28 61-37 94-12"
+            stroke-width="13" opacity="0.94"/>
+      <path d="M191 470c52-31 92-19 123 3 34 24 76 27 108-2 27-25 67-17 88 14"
+            stroke-width="7" opacity="0.55"/>
+      <path d="M789 407c-50-55-91-38-127-10-39 30-76 17-100-13-22-28-61-37-94-12"
+            stroke-width="13" opacity="0.94"/>
+      <path d="M806 470c-52-31-92-19-123 3-34 24-76 27-108-2-27-25-67-17-88 14"
+            stroke-width="7" opacity="0.55"/>
+    </g>
+
+    <!-- Three-card fan. -->
+    <g filter="url(#cardShadow)">
+      <g transform="rotate(-17 512 488)">
+        <rect x="352" y="228" width="275" height="500" rx="30" fill="#cdb47f" stroke="#f1d89f" stroke-width="5"/>
+        <rect x="370" y="246" width="239" height="464" rx="20" fill="none" stroke="#624d2d" stroke-width="3" opacity="0.32"/>
+      </g>
+      <g transform="rotate(17 512 488)">
+        <rect x="397" y="228" width="275" height="500" rx="30" fill="#cdb47f" stroke="#f1d89f" stroke-width="5"/>
+        <rect x="415" y="246" width="239" height="464" rx="20" fill="none" stroke="#624d2d" stroke-width="3" opacity="0.32"/>
+      </g>
+      <rect x="377" y="205" width="270" height="512" rx="31" fill="url(#card)" stroke="url(#gold)" stroke-width="7"/>
+      <rect x="397" y="225" width="230" height="472" rx="22" fill="none" stroke="#b58b47" stroke-width="3" opacity="0.72"/>
+    </g>
+
+    <!-- Simple suit-corner ornaments make the center read as a card at thumbnail size. -->
+    <g fill="#16443c">
+      <path d="M428 266l11 11 11-11-11-11z" opacity="0.86"/>
+      <path d="M596 666l11 11 11-11-11-11z" opacity="0.86"/>
+    </g>
+
+    <!-- Main wind glyph. -->
+    <text x="512" y="558" text-anchor="middle"
+          font-family="PingFang SC, Hiragino Sans GB, STHeiti, sans-serif"
+          font-size="236" font-weight="600" fill="#17483f"
+          textLength="212" lengthAdjust="spacingAndGlyphs">风</text>
+
+    <!-- Brand lockup. -->
+    <text x="512" y="802" text-anchor="middle"
+          font-family="PingFang SC, Hiragino Sans GB, STHeiti, sans-serif"
+          font-size="66" font-weight="500" fill="#f8ecd4"
+          textLength="316" lengthAdjust="spacingAndGlyphs">听风牌社</text>
+    <g fill="none" stroke="#d6b36f" stroke-width="3" stroke-linecap="round">
+      <path d="M297 780h58"/>
+      <path d="M669 780h58"/>
+    </g>
+  </g>
+</svg>

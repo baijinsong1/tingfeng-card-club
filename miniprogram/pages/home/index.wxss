@@ -1,0 +1,394 @@
+.home-page {
+  min-height: 100vh;
+  padding: 0 36rpx calc(190rpx + env(safe-area-inset-bottom));
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(199, 155, 86, 0.13), transparent 330rpx),
+    #f7f1e6;
+}
+
+.home-nav {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding-right: 170rpx;
+  padding-top: 18rpx;
+}
+
+.home-logo {
+  width: 78rpx;
+  height: 78rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 14rpx 32rpx rgba(18, 59, 52, 0.18);
+}
+
+.home-brand {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3rpx;
+}
+
+.home-brand__name {
+  font-family: "Songti SC", "STSong", serif;
+  font-size: 31rpx;
+  font-weight: 600;
+  letter-spacing: 5rpx;
+  white-space: nowrap;
+}
+
+.home-brand__caption {
+  color: #616a65;
+  font-size: 18rpx;
+  letter-spacing: 1rpx;
+  white-space: nowrap;
+}
+
+.admin-entry text {
+  font-size: 22rpx;
+}
+
+.home-hero {
+  position: relative;
+  min-height: 360rpx;
+  padding-top: 48rpx;
+}
+
+.wind-watermark {
+  position: absolute;
+  top: -78rpx;
+  right: -22rpx;
+  color: rgba(18, 59, 52, 0.045);
+  font-family: "Songti SC", serif;
+  font-size: 360rpx;
+  line-height: 1;
+  transform: rotate(-8deg);
+}
+
+.home-title {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: 18rpx;
+  color: #111713;
+  font-size: 77rpx;
+  font-weight: 600;
+  line-height: 1.13;
+  letter-spacing: -4rpx;
+}
+
+.availability {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 18rpx;
+  margin-top: 34rpx;
+}
+
+.availability__number {
+  color: #123b34;
+  font-size: 94rpx;
+  font-weight: 500;
+  line-height: 0.75;
+}
+
+.availability__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2rpx;
+  color: #616a65;
+  font-size: 19rpx;
+}
+
+.availability__divider {
+  width: 1rpx;
+  height: 54rpx;
+  margin: 0 8rpx 2rpx 18rpx;
+  background: rgba(18, 59, 52, 0.14);
+}
+
+.availability__time {
+  margin-bottom: 3rpx;
+  color: rgba(23, 33, 30, 0.4);
+  font-size: 16rpx;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin: 26rpx 0 20rpx;
+}
+
+.section-head > view {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.section-title {
+  color: #111713;
+  font-size: 38rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.plain-action {
+  padding: 10rpx 0;
+  color: #90682f;
+  font-size: 20rpx;
+}
+
+.room-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18rpx;
+}
+
+.room-card {
+  position: relative;
+  display: flex;
+  min-height: 162rpx;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 22rpx 24rpx;
+  overflow: hidden;
+  border: 1rpx solid rgba(18, 59, 52, 0.12);
+  border-radius: 34rpx;
+  color: #17211e;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.56);
+}
+
+button.room-card {
+  width: 100% !important;
+}
+
+.room-card--wide {
+  min-height: 150rpx;
+  grid-column: 1 / span 2 !important;
+  width: 100% !important;
+  padding-right: 210rpx;
+}
+
+.room-card.is-occupied {
+  color: #f5ecdc;
+  border-color: transparent;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.045), transparent 60%),
+    #123b34;
+}
+
+.room-card__top {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.room-card__number {
+  color: #90682f;
+  font-family: "Songti SC", serif;
+  font-size: 19rpx;
+  letter-spacing: 2rpx;
+}
+
+.room-card.is-occupied .room-card__number {
+  color: #e5c78d;
+}
+
+.room-card__status {
+  display: flex;
+  align-items: center;
+  gap: 9rpx;
+  color: #60866f;
+  font-size: 16rpx;
+}
+
+.room-card.is-occupied .room-card__status {
+  color: rgba(245, 236, 220, 0.54);
+}
+
+.status-dot {
+  width: 9rpx;
+  height: 9rpx;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.room-card__name {
+  margin-top: 10rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+
+.room-card__note {
+  margin-top: 5rpx;
+  color: rgba(23, 33, 30, 0.44);
+  font-size: 16rpx;
+}
+
+.room-card.is-occupied .room-card__note {
+  color: rgba(245, 236, 220, 0.36);
+}
+
+.room-card__watermark {
+  position: absolute;
+  right: 34rpx;
+  bottom: -66rpx;
+  color: rgba(245, 236, 220, 0.055);
+  font-family: "Songti SC", serif;
+  font-size: 180rpx;
+  line-height: 1;
+}
+
+.my-team-banner {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  margin-top: 20rpx;
+  padding: 22rpx 24rpx;
+  border: 1rpx solid rgba(199, 155, 86, 0.25);
+  border-radius: 28rpx;
+  background: rgba(199, 155, 86, 0.09);
+}
+
+button.my-team-banner {
+  width: 100% !important;
+}
+
+.my-team-banner__copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4rpx;
+}
+
+.my-team-banner__title {
+  color: #17211e;
+  font-family: "Songti SC", serif;
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.my-team-banner__meta {
+  color: #616a65;
+  font-size: 18rpx;
+}
+
+.my-team-banner__arrow {
+  color: #90682f;
+  font-family: "Songti SC", serif;
+  font-size: 48rpx;
+}
+
+.group-entry {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 208rpx;
+  flex-direction: column;
+  margin-top: 22rpx;
+  padding: 26rpx 28rpx 24rpx;
+  overflow: hidden;
+  border-radius: 40rpx;
+  color: #0b2b26;
+  text-align: left;
+  background:
+    linear-gradient(110deg, rgba(255, 255, 255, 0.38), transparent 58%),
+    linear-gradient(135deg, #d8bc86, #b48745);
+  box-shadow: 0 24rpx 46rpx rgba(104, 76, 33, 0.15);
+}
+
+button.group-entry {
+  width: 100% !important;
+}
+
+.group-entry__header text {
+  color: rgba(11, 43, 38, 0.55);
+  font-size: 14rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+
+.group-entry__body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: auto;
+}
+
+.group-entry__body > view:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7rpx;
+}
+
+.group-entry__title {
+  font-size: 43rpx;
+  font-weight: 600;
+}
+
+.group-entry__copy {
+  color: rgba(11, 43, 38, 0.67);
+  font-size: 19rpx;
+}
+
+.group-entry__arrow {
+  display: flex;
+  width: 64rpx;
+  height: 64rpx;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #f5ecdc;
+  font-family: "Songti SC", serif;
+  font-size: 42rpx;
+  background: #0b2b26;
+}
+
+.group-entry__fan {
+  position: absolute;
+  right: 82rpx;
+  bottom: -110rpx;
+  width: 200rpx;
+  height: 260rpx;
+  border: 1rpx solid rgba(11, 43, 38, 0.1);
+  border-radius: 30rpx;
+  transform: rotate(-28deg);
+}
+
+.group-entry__fan::after {
+  position: absolute;
+  inset: 14rpx 38rpx;
+  border: 1rpx solid rgba(11, 43, 38, 0.08);
+  border-radius: 20rpx;
+  content: "";
+}
+
+.home-note {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin: 24rpx 4rpx 6rpx;
+  color: #6a706c;
+  font-size: 18rpx;
+  line-height: 1.65;
+}
+
+.home-note__mark {
+  display: flex;
+  width: 44rpx;
+  height: 44rpx;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1rpx solid rgba(18, 59, 52, 0.14);
+  border-radius: 50%;
+  color: #90682f;
+  font-family: "Songti SC", serif;
+}

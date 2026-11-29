@@ -1,0 +1,551 @@
+const config = require("../config/index");
+const date = require("../utils/date");
+const {
+  TEAM_STATUS,
+  ROOM_STATUS,
+  activeMembers,
+  seatCount,
+  remainingSeats,
+  hasMember,
+  addMember,
+  removeMember,
+  generateReservationCode,
+  statusLabel,
+  sortTeams
+} = require("../utils/team-rules");
+
+const STORAGE_KEY = "tingfeng_club_state_v1";
+const CURRENT_USER = {
+  id: "u-me",
+  name: "我",
+  initial: "我",
+  avatarClass: "avatar-three"
+};
+
+const MEMBER_LIBRARY = {
+  shanlan: {
+    id: "u-shanlan",
+    name: "山岚",
+    initial: "岚",
+    avatarClass: "avatar-one"
+  },
+  muye: {
+    id: "u-muye",
+    name: "木野",
+    initial: "野",
+    avatarClass: "avatar-two"
+  },
+  aqing: {
+    id: "u-aqing",
+    name: "阿青",
+    initial: "青",
+    avatarClass: "avatar-three"
+  },
+  lin: {
+    id: "u-lin",
+    name: "林间",
+    initial: "林",
+    avatarClass: "avatar-one"
+  }
+};
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function makeMember(source, isCaptain = false) {
+  return {
+    ...source,
+    isCaptain,
+    state: "ACTIVE",
+    joinedAt: new Date().toISOString()
+  };
+}
+
+function makeRoom(id, status, endsAt = null) {
+  const numerals = ["壹", "贰", "叁", "肆", "伍"];
+  return {
+    id: String(id),
+    number: String(id),
+    code: date.pad(id),
+    name: `${numerals[id - 1]}号包厢`,
+    status,
+    statusLabel: status === ROOM_STATUS.OCCUPIED ? "已开台" : "未开台",
+    endsAt,
+    currentTeamId: "",
+    updatedAt: new Date().toISOString()
+  };
+}
+
+function nextSlot(offsetMinutes, base = new Date()) {
+  const slot = new Date(base.getTime() + offsetMinutes * 60000);
+  slot.setSeconds(0, 0);
+  slot.setMinutes(Math.ceil(slot.getMinutes() / 30) * 30);
+  return slot;
+}
+
+function deadlineFor(startAt, minutes = config.business.joinCutoffMinutes) {
+  return new Date(new Date(startAt).getTime() - minutes * 60000);
+}
+
+function buildSeed() {
+  const now = new Date();
+  const firstStart = nextSlot(90, now);
+  const secondStart = nextSlot(150, now);
+  const thirdStart = nextSlot(210, now);
+  const fourthStart = nextSlot(270, now);
+
+  const firstTeam = {
+    id: "team-demo-1",
+    startAt: firstStart.toISOString(),
+    joinDeadline: deadlineFor(firstStart).toISOString(),
+    status: TEAM_STATUS.RECRUITING,
+    members: [
+      makeMember(MEMBER_LIBRARY.shanlan, true),
+      makeMember(MEMBER_LIBRARY.muye),
+      makeMember(MEMBER_LIBRARY.aqing)
+    ],
+    reservationCode: "",
+    roomId: "",
+    createdAt: now.toISOString(),
+    arrivedAt: "",
+    openedAt: ""
+  };
+
+  const secondTeam = {
+    id: "team-demo-2",
+    startAt: secondStart.toISOString(),
+    joinDeadline: deadlineFor(secondStart).toISOString(),
+    status: TEAM_STATUS.RECRUITING,
+    members: [makeMember(MEMBER_LIBRARY.muye, true), makeMember(MEMBER_LIBRARY.lin)],
+    reservationCode: "",
+    roomId: "",
+    createdAt: now.toISOString(),
+    arrivedAt: "",
+    openedAt: ""
+  };
+
+  const myTeamMembers = [
+    makeMember(MEMBER_LIBRARY.shanlan, true),
+    makeMember(MEMBER_LIBRARY.muye),
+    makeMember(MEMBER_LIBRARY.aqing),
+    makeMember(CURRENT_USER)
+  ];
+  const thirdTeam = {
+    id: "team-demo-3",
+    startAt: thirdStart.toISOString(),
+    joinDeadline: deadlineFor(thirdStart).toISOString(),
+    status: TEAM_STATUS.SCHEDULED,
+    members: myTeamMembers,
+    reservationCode: "6837",
+    roomId: "",
+    createdAt: now.toISOString(),
+    arrivedAt: "",
+    openedAt: ""
+  };
+
+  const fourthTeam = {
+    id: "team-demo-4",
+    startAt: fourthStart.toISOString(),
+    joinDeadline: deadlineFor(fourthStart).toISOString(),
+    status: TEAM_STATUS.RECRUITING,
+    members: [makeMember(MEMBER_LIBRARY.shanlan, true)],
+    reservationCode: "",
+    roomId: "",
+    createdAt: now.toISOString(),
+    arrivedAt: "",
+    openedAt: ""
+  };
+
+  const occupiedEnd = new Date(now.getTime() + 110 * 60000).toISOString();
+  return {
+    version: 1,
+    seedDay: date.formatDateKey(now),
+    currentUser: { ...CURRENT_USER },
+    rooms: [
+      makeRoom(1, ROOM_STATUS.OCCUPIED, occupiedEnd),
+      makeRoom(2, ROOM_STATUS.AVAILABLE),
+      makeRoom(3, ROOM_STATUS.OCCUPIED, new Date(now.getTime() + 150 * 60000).toISOString()),
+      makeRoom(4, ROOM_STATUS.AVAILABLE),
+      makeRoom(5, ROOM_STATUS.OCCUPIED, new Date(now.getTime() + 200 * 60000).toISOString())
+    ],
+    teams: [firstTeam, secondTeam, thirdTeam, fourthTeam],
+    logs: []
+  };
+}
+
+function assertWx() {
+  if (typeof wx === "undefined") {
+    throw new Error("小程序存储 API 不可用");
+  }
+}
+
+function writeState(state) {
+  assertWx();
+  wx.setStorageSync(STORAGE_KEY, state);
+}
+
+function normalizeState(state) {
+  const now = new Date();
+  const next = clone(state);
+  next.teams = (next.teams || []).map((team) => {
+    if (team.status === TEAM_STATUS.RECRUITING && now >= new Date(team.joinDeadline)) {
+      return { ...team, status: TEAM_STATUS.UNFORMED };
+    }
+    if (team.status === TEAM_STATUS.SCHEDULED && now >= new Date(team.startAt)) {
+      return { ...team, status: TEAM_STATUS.NO_SHOW };
+    }
+    return team;
+  });
+  return next;
+}
+
+function readState() {
+  assertWx();
+  let state = wx.getStorageSync(STORAGE_KEY);
+  const today = date.formatDateKey(new Date());
+  if (!state || state.version !== 1 || state.seedDay !== today) {
+    state = buildSeed();
+    writeState(state);
+    return state;
+  }
+  const normalized = normalizeState(state);
+  writeState(normalized);
+  return normalized;
+}
+
+function bootstrap() {
+  readState();
+}
+
+function resetDemoData() {
+  const state = buildSeed();
+  writeState(state);
+  return state;
+}
+
+function formatRoom(room) {
+  return {
+    ...room,
+    stateClass: room.status === ROOM_STATUS.OCCUPIED ? "is-occupied" : "is-open",
+    endsAtLabel: room.endsAt ? date.formatClock(room.endsAt) : ""
+  };
+}
+
+function createSeatModel(team) {
+  const members = activeMembers(team).map((member, index) => ({
+    ...member,
+    isCaptain: member.isCaptain || index === 0,
+    captainLabel: member.isCaptain || index === 0 ? "队长" : "已加入"
+  }));
+  const seats = Array.from({ length: 4 }, (_, index) => {
+    if (members[index]) return { ...members[index], empty: false };
+    return {
+      id: `empty-${index}`,
+      empty: true,
+      name: "等待牌友",
+      initial: "＋",
+      caption: index === members.length ? "还差 1 人" : "空闲席位"
+    };
+  });
+  return { members, seats };
+}
+
+function decorateTeam(team) {
+  const now = new Date();
+  const { members, seats } = createSeatModel(team);
+  const count = members.length;
+  const mine = hasMember(team, CURRENT_USER.id);
+  const room = team.roomId
+    ? readState().rooms.find((item) => String(item.id) === String(team.roomId))
+    : null;
+  return {
+    ...team,
+    members,
+    seats,
+    count,
+    remaining: remainingSeats(team),
+    statusLabel: statusLabel(team.status),
+    dateLabel: date.formatDateText(team.startAt),
+    dateShort: date.formatMonthDay(team.startAt),
+    timeLabel: date.formatTime(team.startAt),
+    startLabel: date.formatTime(team.startAt),
+    joinDeadlineLabel: date.formatTime(team.joinDeadline),
+    countdownLabel: date.formatRemaining(team.startAt, now),
+    deadlineRemainingLabel: date.formatRemaining(team.joinDeadline, now),
+    isMine: mine,
+    isFull: count >= 4,
+    seatDots: Array.from({ length: 4 }, (_, index) => ({
+      index,
+      filled: index < count
+    })),
+    roomName: room ? room.name : "",
+    roomNumber: room ? room.number : "",
+    arrivedAtLabel: team.arrivedAt ? date.formatClock(team.arrivedAt) : "",
+    openedAtLabel: team.openedAt ? date.formatClock(team.openedAt) : "",
+    isRecruiting: team.status === TEAM_STATUS.RECRUITING,
+    isScheduled: team.status === TEAM_STATUS.SCHEDULED,
+    isArrived: team.status === TEAM_STATUS.ARRIVED,
+    isOpen: team.status === TEAM_STATUS.OPEN,
+    isNoShow: team.status === TEAM_STATUS.NO_SHOW,
+    ctaLabel:
+      team.status === TEAM_STATUS.RECRUITING
+        ? "加入牌局"
+        : team.status === TEAM_STATUS.SCHEDULED || team.status === TEAM_STATUS.ARRIVED || team.status === TEAM_STATUS.OPEN
+          ? "查看预约"
+          : "查看详情"
+  };
+}
+
+function getHomeData() {
+  const state = readState();
+  const rooms = state.rooms.map(formatRoom);
+  const availableCount = rooms.filter((room) => room.status === ROOM_STATUS.AVAILABLE).length;
+  const myTeam = getMyTeamRaw(state);
+  return {
+    rooms,
+    availableCount,
+    myTeam: myTeam ? decorateTeam(myTeam) : null,
+    updatedAt: date.formatClock(new Date())
+  };
+}
+
+function refreshHomeData() {
+  return getHomeData();
+}
+
+function getTeams(selectedDateKey) {
+  const state = readState();
+  const today = new Date();
+  const options = date.getDateOptions(config.business.bookingDays, today);
+  const currentDateKey = selectedDateKey || options[0].key;
+  const visibleStatuses = [
+    TEAM_STATUS.RECRUITING,
+    TEAM_STATUS.SCHEDULED,
+    TEAM_STATUS.ARRIVED,
+    TEAM_STATUS.OPEN
+  ];
+  const teams = sortTeams(state.teams)
+    .filter((team) => date.formatDateKey(team.startAt) === currentDateKey)
+    .filter((team) => visibleStatuses.includes(team.status))
+    .map(decorateTeam);
+  return {
+    dateOptions: options.map((item) => ({
+      ...item,
+      active: item.key === currentDateKey
+    })),
+    teams,
+    dateLabel: options.find((item) => item.key === currentDateKey)?.weekday || "今天"
+  };
+}
+
+function getTeamRaw(state, teamId) {
+  return state.teams.find((team) => team.id === teamId);
+}
+
+function getMyTeamRaw(state) {
+  const now = new Date();
+  return sortTeams(state.teams)
+    .filter((team) => hasMember(team, CURRENT_USER.id))
+    .filter((team) => [TEAM_STATUS.SCHEDULED, TEAM_STATUS.ARRIVED, TEAM_STATUS.OPEN, TEAM_STATUS.RECRUITING].includes(team.status))
+    .filter((team) => new Date(team.startAt).getTime() + 24 * 60 * 60 * 1000 >= now.getTime())
+    .find((team) => team.status !== TEAM_STATUS.UNFORMED);
+}
+
+function getTeam(teamId) {
+  const state = readState();
+  const team = teamId ? getTeamRaw(state, teamId) : getMyTeamRaw(state);
+  if (!team) return { team: null, currentUser: state.currentUser };
+  return {
+    team: decorateTeam(team),
+    currentUser: state.currentUser
+  };
+}
+
+function getMyReservation() {
+  const state = readState();
+  const team = getMyTeamRaw(state);
+  return {
+    team: team ? decorateTeam(team) : null,
+    currentUser: state.currentUser
+  };
+}
+
+function createTeam(startAt) {
+  const state = readState();
+  const start = new Date(startAt);
+  const joinDeadline = deadlineFor(start);
+  if (Number.isNaN(start.getTime())) throw new Error("请选择有效的开始时间");
+  if (start.getTime() < Date.now() + config.business.minimumLeadMinutes * 60000) {
+    throw new Error("请选择至少30分钟后的时段");
+  }
+  const sameTimeTeam = state.teams.find(
+    (team) =>
+      hasMember(team, CURRENT_USER.id) &&
+      Math.abs(new Date(team.startAt).getTime() - start.getTime()) < 60000 &&
+      ![TEAM_STATUS.CANCELLED, TEAM_STATUS.UNFORMED].includes(team.status)
+  );
+  if (sameTimeTeam) throw new Error("你在该时段已有牌局");
+
+  const team = {
+    id: `team-${Date.now()}`,
+    startAt: start.toISOString(),
+    joinDeadline: joinDeadline.toISOString(),
+    status: TEAM_STATUS.RECRUITING,
+    members: [makeMember(CURRENT_USER, true)],
+    reservationCode: "",
+    roomId: "",
+    createdAt: new Date().toISOString(),
+    arrivedAt: "",
+    openedAt: ""
+  };
+  state.teams.push(team);
+  writeState(state);
+  return decorateTeam(team);
+}
+
+function joinTeam(teamId) {
+  const state = readState();
+  const index = state.teams.findIndex((team) => team.id === teamId);
+  if (index < 0) throw new Error("牌局不存在");
+  const team = state.teams[index];
+  const codes = state.teams.map((item) => item.reservationCode);
+  const updated = addMember(team, CURRENT_USER, {
+    generateCode: () => generateReservationCode(codes)
+  });
+  state.teams[index] = updated;
+  writeState(state);
+  return decorateTeam(updated);
+}
+
+function leaveTeam(teamId) {
+  const state = readState();
+  const index = state.teams.findIndex((team) => team.id === teamId);
+  if (index < 0) throw new Error("牌局不存在");
+  const updated = removeMember(state.teams[index], CURRENT_USER.id);
+  state.teams[index] = updated;
+  writeState(state);
+  return decorateTeam(updated);
+}
+
+function getAdminOverview(selectedDateKey) {
+  const state = readState();
+  const currentDateKey = selectedDateKey || date.formatDateKey(new Date());
+  const rooms = state.rooms.map(formatRoom);
+  const bookings = sortTeams(state.teams)
+    .filter((team) => date.formatDateKey(team.startAt) === currentDateKey)
+    .filter((team) =>
+      [TEAM_STATUS.RECRUITING, TEAM_STATUS.SCHEDULED, TEAM_STATUS.ARRIVED, TEAM_STATUS.NO_SHOW].includes(team.status)
+    )
+    .map(decorateTeam);
+  const availableCount = rooms.filter((room) => room.status === ROOM_STATUS.AVAILABLE).length;
+  const pendingCount = bookings.filter((team) => [TEAM_STATUS.SCHEDULED, TEAM_STATUS.ARRIVED, TEAM_STATUS.NO_SHOW].includes(team.status)).length;
+  const occupiedCount = rooms.filter((room) => room.status === ROOM_STATUS.OCCUPIED).length;
+  return {
+    rooms,
+    bookings,
+    counts: {
+      available: availableCount,
+      occupied: occupiedCount,
+      pending: pendingCount
+    },
+    clock: date.formatClock(new Date()),
+    warning: pendingCount > availableCount ? `当前待到店 ${pendingCount} 组，空闲包厢 ${availableCount} 间，请提前协调。` : ""
+  };
+}
+
+function findByReservationCode(code) {
+  const normalized = String(code || "").replace(/\D/g, "").slice(0, 4);
+  if (normalized.length !== 4) throw new Error("请输入四位预约码");
+  const state = readState();
+  const team = state.teams.find(
+    (item) =>
+      item.reservationCode === normalized &&
+      [TEAM_STATUS.SCHEDULED, TEAM_STATUS.ARRIVED, TEAM_STATUS.NO_SHOW].includes(item.status)
+  );
+  if (!team) throw new Error("未找到有效预约，请核对预约码");
+  return {
+    team: decorateTeam(team),
+    rooms: state.rooms.map(formatRoom)
+  };
+}
+
+function confirmArrival(teamId) {
+  const state = readState();
+  const team = getTeamRaw(state, teamId);
+  if (!team) throw new Error("牌局不存在");
+  if (![TEAM_STATUS.SCHEDULED, TEAM_STATUS.NO_SHOW].includes(team.status)) {
+    throw new Error("当前预约状态不能确认到店");
+  }
+  team.status = TEAM_STATUS.ARRIVED;
+  team.arrivedAt = new Date().toISOString();
+  writeState(state);
+  return decorateTeam(team);
+}
+
+function openTeamInRoom(teamId, roomId) {
+  const state = readState();
+  const team = getTeamRaw(state, teamId);
+  const room = state.rooms.find((item) => String(item.id) === String(roomId));
+  if (!team) throw new Error("牌局不存在");
+  if (!room) throw new Error("包厢不存在");
+  if (room.status !== ROOM_STATUS.AVAILABLE) throw new Error("该包厢已被占用");
+  if (![TEAM_STATUS.SCHEDULED, TEAM_STATUS.ARRIVED].includes(team.status)) {
+    throw new Error("当前预约状态不能开台");
+  }
+
+  const now = new Date();
+  team.status = TEAM_STATUS.OPEN;
+  team.roomId = String(room.id);
+  team.arrivedAt = team.arrivedAt || now.toISOString();
+  team.openedAt = now.toISOString();
+  room.status = ROOM_STATUS.OCCUPIED;
+  room.currentTeamId = team.id;
+  room.endsAt = new Date(now.getTime() + 240 * 60000).toISOString();
+  room.updatedAt = now.toISOString();
+  state.logs.unshift({
+    id: `log-${Date.now()}`,
+    action: "OPEN_TEAM",
+    teamId,
+    roomId: room.id,
+    at: now.toISOString()
+  });
+  writeState(state);
+  return {
+    team: decorateTeam(team),
+    room: formatRoom(room)
+  };
+}
+
+function setRoomStatus(roomId, status) {
+  const state = readState();
+  const room = state.rooms.find((item) => String(item.id) === String(roomId));
+  if (!room) throw new Error("包厢不存在");
+  if (!Object.values(ROOM_STATUS).includes(status)) throw new Error("无效的包厢状态");
+  room.status = status;
+  room.currentTeamId = status === ROOM_STATUS.AVAILABLE ? "" : room.currentTeamId;
+  room.endsAt = status === ROOM_STATUS.AVAILABLE ? null : room.endsAt;
+  room.updatedAt = new Date().toISOString();
+  writeState(state);
+  return getAdminOverview(date.formatDateKey(new Date()));
+}
+
+module.exports = {
+  STORAGE_KEY,
+  CURRENT_USER,
+  bootstrap,
+  resetDemoData,
+  getHomeData,
+  refreshHomeData,
+  getTeams,
+  getTeam,
+  getMyReservation,
+  createTeam,
+  joinTeam,
+  leaveTeam,
+  getAdminOverview,
+  findByReservationCode,
+  confirmArrival,
+  openTeamInRoom,
+  setRoomStatus
+};

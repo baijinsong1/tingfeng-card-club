@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>听风牌社小程序原型总览</title>
+    <style>
+      :root {
+        --forest: #0b2b26;
+        --forest-2: #16483f;
+        --cream: #f4ead8;
+        --paper: #f8f1e5;
+        --gold: #c79b56;
+        --gold-light: #e4c78e;
+        --ink: #17211e;
+        --display: "Songti SC", "STSong", serif;
+        --sans: "PingFang SC", "Hiragino Sans GB", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-width: 1500px;
+        color: var(--cream);
+        font-family: var(--sans);
+        background:
+          radial-gradient(circle at 12% 0, rgba(199, 155, 86, 0.2), transparent 28rem),
+          radial-gradient(circle at 90% 100%, rgba(39, 100, 88, 0.4), transparent 35rem),
+          var(--forest);
+      }
+
+      body::before {
+        position: fixed;
+        inset: 0;
+        opacity: 0.18;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+        pointer-events: none;
+        content: "";
+      }
+
+      main {
+        position: relative;
+        width: 1500px;
+        margin: 0 auto;
+        padding: 54px 56px 54px;
+      }
+
+      header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 50px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid rgba(244, 234, 216, 0.16);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: var(--gold-light);
+      }
+
+      .brand img {
+        width: 46px;
+        height: 46px;
+        border: 1px solid rgba(228, 199, 142, 0.4);
+        border-radius: 12px;
+      }
+
+      .brand p {
+        margin: 0 0 3px;
+        font-family: var(--display);
+        font-size: 18px;
+        letter-spacing: 0.12em;
+      }
+
+      .brand span {
+        font-size: 8px;
+        letter-spacing: 0.2em;
+        opacity: 0.55;
+      }
+
+      .headline {
+        display: grid;
+        flex: 1;
+        grid-template-columns: 1.1fr 1fr;
+        align-items: end;
+        gap: 80px;
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: var(--gold-light);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: var(--display);
+        font-size: 64px;
+        font-weight: 500;
+        line-height: 1.06;
+        letter-spacing: -0.045em;
+      }
+
+      .headline-copy {
+        max-width: 490px;
+        margin: 0 0 4px;
+        color: rgba(244, 234, 216, 0.58);
+        font-size: 12px;
+        line-height: 1.85;
+      }
+
+      .flow {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 28px 0 26px;
+        color: rgba(244, 234, 216, 0.68);
+        font-size: 10px;
+        letter-spacing: 0.06em;
+      }
+
+      .flow i {
+        width: 26px;
+        height: 1px;
+        background: var(--gold);
+      }
+
+      .screen-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+      }
+
+      .screen-card {
+        position: relative;
+        min-height: 640px;
+        padding: 16px 16px 12px;
+        overflow: hidden;
+        border: 1px solid rgba(228, 199, 142, 0.18);
+        border-radius: 28px;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+      }
+
+      .screen-card::after {
+        position: absolute;
+        right: -60px;
+        bottom: -80px;
+        width: 180px;
+        height: 180px;
+        border: 1px solid rgba(228, 199, 142, 0.08);
+        border-radius: 50%;
+        content: "";
+      }
+
+      .phone-img {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        border: 5px solid #071a16;
+        border-radius: 25px;
+        box-shadow: 0 18px 34px rgba(0, 0, 0, 0.32);
+      }
+
+      .card-foot {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 4px 1px;
+      }
+
+      .card-index {
+        color: var(--gold);
+        font-family: var(--display);
+        font-size: 14px;
+      }
+
+      .card-copy {
+        flex: 1;
+      }
+
+      .card-copy b {
+        display: block;
+        margin-bottom: 3px;
+        font-family: var(--display);
+        font-size: 18px;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+      }
+
+      .card-copy span {
+        color: rgba(244, 234, 216, 0.4);
+        font-size: 8px;
+        letter-spacing: 0.08em;
+      }
+
+      .card-tag {
+        padding: 5px 9px;
+        border: 1px solid rgba(228, 199, 142, 0.16);
+        border-radius: 999px;
+        color: rgba(244, 234, 216, 0.5);
+        font-size: 7px;
+        letter-spacing: 0.08em;
+      }
+
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(244, 234, 216, 0.12);
+        color: rgba(244, 234, 216, 0.42);
+        font-size: 9px;
+        letter-spacing: 0.05em;
+      }
+
+      .palette {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .palette i {
+        width: 12px;
+        height: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 50%;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <img src="../assets/tingfeng-avatar-144.png" alt="听风牌社" />
+          <div><p>听风牌社</p><span>TING FENG CARD CLUB</span></div>
+        </div>
+        <div class="headline">
+          <div>
+            <p class="eyebrow">INTERACTIVE PROTOTYPE · PRD V1.1</p>
+            <h1>先成团，再见面。</h1>
+          </div>
+          <p class="headline-copy">
+            首页展示包厢实况，组队独立按开始时间预约。四人成团后不锁房，用户在开始时间前到店，由管理员在现场完成分房与开台。
+          </p>
+        </div>
+      </header>
+
+      <div class="flow">
+        <span>选择预约时间</span><i></i><span>创建或加入</span><i></i><span>四人成团</span><i></i><span>开始前到店</span><i></i><span>管理员分房</span><i></i><span>确认开台</span>
+      </div>
+
+      <section class="screen-grid" aria-label="原型页面总览">
+        <article class="screen-card">
+          <img class="phone-img" src="./screenshots/home.png" alt="首页包厢实况原型" />
+          <div class="card-foot">
+            <span class="card-index">01</span>
+            <div class="card-copy"><b>首页包厢实况</b><span>ROOM STATUS / 五间包厢仅显示主状态</span></div>
+            <span class="card-tag">顾客端</span>
+          </div>
+        </article>
+
+        <article class="screen-card">
+          <img class="phone-img" src="./screenshots/teams.png" alt="组队预约列表原型" />
+          <div class="card-foot">
+            <span class="card-index">02</span>
+            <div class="card-copy"><b>组队预约列表</b><span>TEAM BOARD / 按开始时间查找空位</span></div>
+            <span class="card-tag">顾客端</span>
+          </div>
+        </article>
+
+        <article class="screen-card">
+          <img class="phone-img" src="./screenshots/create.png" alt="创建牌局原型" />
+          <div class="card-foot">
+            <span class="card-index">03</span>
+            <div class="card-copy"><b>发起组队</b><span>CREATE A TABLE / 仅选择日期与开始时间</span></div>
+            <span class="card-tag">顾客端</span>
+          </div>
+        </article>
+
+        <article class="screen-card">
+          <img class="phone-img" src="./screenshots/detail.png" alt="牌局招募详情原型" />
+          <div class="card-foot">
+            <span class="card-index">04</span>
+            <div class="card-copy"><b>牌局招募详情</b><span>OPEN SEAT / 三人成局，还差一位</span></div>
+            <span class="card-tag">顾客端</span>
+          </div>
+        </article>
+
+        <article class="screen-card">
+          <img class="phone-img" src="./screenshots/reservation.png" alt="已成团到店预约原型" />
+          <div class="card-foot">
+            <span class="card-index">05</span>
+            <div class="card-copy"><b>到店预约</b><span>ARRIVAL PASS / 预约码与开始前到店提醒</span></div>
+            <span class="card-tag">顾客端</span>
+          </div>
+        </article>
+
+        <article class="screen-card">
+          <img class="phone-img" src="./screenshots/admin.png" alt="管理端包厢与预约原型" />
+          <div class="card-foot">
+            <span class="card-index">06</span>
+            <div class="card-copy"><b>现场管理</b><span>FLOOR MANAGER / 房态、预约与现场分房</span></div>
+            <span class="card-tag">管理端</span>
+          </div>
+        </article>
+      </section>
+
+      <footer>
+        <div class="palette">
+          <i style="background: #123b34"></i>
+          <i style="background: #f4ead8"></i>
+          <i style="background: #c79b56"></i>
+          <span>墨绿 / 米白 / 暗金</span>
+        </div>
+        <span>组队与包厢解耦 · 预约成团不代表锁定房间 · 管理员现场协调</span>
+      </footer>
+    </main>
+  </body>
+</html>

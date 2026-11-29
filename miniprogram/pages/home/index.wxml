@@ -1,0 +1,91 @@
+<view class="home-page">
+  <view class="safe-top" style="height: {{statusBarHeight}}px;"></view>
+
+  <view class="home-nav">
+    <image class="home-logo" src="/assets/tingfeng-avatar-144.png" mode="aspectFill" />
+    <view class="home-brand">
+      <text class="home-brand__name">听风牌社</text>
+      <text class="home-brand__caption">五间包厢 · 四人成局</text>
+    </view>
+    <button class="round-button admin-entry" bindtap="goAdmin" aria-label="进入管理端">
+      <text>场</text>
+    </button>
+  </view>
+
+  <view class="home-hero">
+    <text class="wind-watermark">风</text>
+    <text class="eyebrow">TODAY · {{rooms.length ? '营业中' : '加载中'}}</text>
+    <view class="home-title brand-serif">
+      <text>今晚，</text>
+      <text>哪一桌在等你？</text>
+    </view>
+    <view class="availability">
+      <text class="availability__number brand-serif">{{availableCount}}</text>
+      <view class="availability__copy">
+        <text>间包厢</text>
+        <text>当前未开台</text>
+      </view>
+      <view class="availability__divider"></view>
+      <text class="availability__time">状态更新 {{updatedAt}}</text>
+    </view>
+  </view>
+
+  <view class="section-head">
+    <view>
+      <text class="eyebrow">01 / ROOM STATUS</text>
+      <text class="section-title brand-serif">包厢实况</text>
+    </view>
+    <button class="plain-action" bindtap="refresh">刷新</button>
+  </view>
+
+  <view class="room-grid">
+    <button
+      wx:for="{{rooms}}"
+      wx:key="id"
+      class="room-card {{item.stateClass}} {{index === 4 ? 'room-card--wide' : ''}}"
+      data-id="{{item.id}}"
+      bindtap="onRoomTap"
+    >
+      <view class="room-card__top">
+        <text class="room-card__number">{{item.code}}</text>
+        <view class="room-card__status">
+          <view class="status-dot"></view>
+          <text>{{item.statusLabel}}</text>
+        </view>
+      </view>
+      <text class="room-card__name brand-serif">{{item.name}}</text>
+      <text class="room-card__note">
+        {{item.status === 'AVAILABLE' ? '当前空闲' : (item.endsAtLabel ? '预计 ' + item.endsAtLabel + ' 结束' : '使用中 · 请勿打扰')}}
+      </text>
+      <text wx:if="{{index === 4}}" class="room-card__watermark">{{index === 4 ? '伍' : ''}}</text>
+    </button>
+  </view>
+
+  <button class="group-entry" bindtap="goTeams">
+    <view class="group-entry__header">
+      <text>INDEPENDENT TEAM BOOKING</text>
+    </view>
+    <view class="group-entry__body">
+      <view>
+        <text class="group-entry__title brand-serif">组队预约</text>
+        <text class="group-entry__copy">选好开始时间，凑齐四位牌友。</text>
+      </view>
+      <view class="group-entry__arrow">›</view>
+    </view>
+    <view class="group-entry__fan"></view>
+  </button>
+
+  <button wx:if="{{myTeam}}" class="my-team-banner" bindtap="goMyTeam">
+    <view class="my-team-banner__copy">
+      <text class="eyebrow">MY TABLE</text>
+      <text class="my-team-banner__title">{{myTeam.isFull ? '你的牌局已预约' : '你的牌局正在招募'}}</text>
+      <text class="my-team-banner__meta">{{myTeam.dateShort}} {{myTeam.timeLabel}} · {{myTeam.count}}/4</text>
+    </view>
+    <text class="my-team-banner__arrow">›</text>
+  </button>
+
+  <view class="home-note">
+    <text class="home-note__mark">风</text>
+    <text>组队与包厢分开。成团后请在开始时间前到店，由管理员现场协调房间。</text>
+  </view>
+</view>

@@ -1,0 +1,189 @@
+<view class="admin-page">
+  <view class="safe-top" style="height: {{statusBarHeight}}px;"></view>
+
+  <view class="admin-header">
+    <button class="admin-back" bindtap="goBack" aria-label="返回">‹</button>
+    <view class="admin-header__copy">
+      <text class="admin-kicker">FLOOR MANAGER</text>
+      <text class="admin-title brand-serif">今晚现场</text>
+    </view>
+    <view class="admin-live">
+      <view class="admin-live__status"><view class="live-dot"></view><text>营业中</text></view>
+      <text class="admin-clock">{{clock}}</text>
+    </view>
+  </view>
+
+  <view class="admin-summary">
+    <view class="summary-cell">
+      <text class="summary-cell__label">未开台</text>
+      <text class="summary-cell__value">{{counts.available}}</text>
+    </view>
+    <view class="summary-cell">
+      <text class="summary-cell__label">已开台</text>
+      <text class="summary-cell__value">{{counts.occupied}}</text>
+    </view>
+    <view class="summary-cell">
+      <text class="summary-cell__label">待到店</text>
+      <text class="summary-cell__value">{{counts.pending}}</text>
+    </view>
+  </view>
+
+  <view class="admin-section-head">
+    <view>
+      <text class="admin-kicker">01 / LIVE ROOMS</text>
+      <text class="admin-section-title brand-serif">包厢实况</text>
+    </view>
+    <button class="admin-link" bindtap="loadOverview">同步</button>
+  </view>
+
+  <view class="admin-room-grid">
+    <button
+      wx:for="{{rooms}}"
+      wx:key="id"
+      class="admin-room {{item.status === 'AVAILABLE' ? 'is-free' : 'is-busy'}}"
+      data-id="{{item.id}}"
+      bindtap="toggleRoom"
+    >
+      <text class="admin-room__number">{{item.code}}</text>
+      <text class="admin-room__state">{{item.statusLabel}}</text>
+      <text class="admin-room__note">{{item.status === 'AVAILABLE' ? '可选择' : (item.endsAtLabel ? item.endsAtLabel + ' 结束' : '使用中')}}</text>
+    </button>
+  </view>
+
+  <view wx:if="{{warning}}" class="admin-warning">
+    <view class="warning-mark">!</view>
+    <text>{{warning}}</text>
+    <text class="warning-chevron">›</text>
+  </view>
+
+  <view class="admin-section-head arrivals-head">
+    <view>
+      <text class="admin-kicker">02 / ARRIVALS</text>
+      <text class="admin-section-title brand-serif">待到店</text>
+    </view>
+    <button class="admin-search" bindtap="openVerification" aria-label="搜索预约">
+      <text>查</text>
+    </button>
+  </view>
+
+  <view class="verify-entry-card" bindtap="openVerification">
+    <view>
+      <text class="verify-entry-card__title brand-serif">核验预约码</text>
+      <text class="verify-entry-card__copy">输入四位预约码，确认到店并分配包厢</text>
+    </view>
+    <view class="verify-entry-card__action">填写</view>
+  </view>
+
+  <view class="admin-booking-list">
+    <view wx:for="{{bookings}}" wx:key="id" class="admin-booking {{item.status === 'ARRIVED' ? 'is-now' : ''}}">
+      <view class="booking-time">
+        <text class="booking-time__clock brand-serif">{{item.timeLabel}}</text>
+        <text class="booking-time__seats">{{item.count}}/4</text>
+      </view>
+      <view class="booking-body">
+        <view class="booking-title-row">
+          <text class="booking-title">{{item.members[0].name}}的牌局</text>
+          <text class="booking-status">{{item.statusLabel}}</text>
+        </view>
+        <text class="booking-code">{{item.reservationCode ? '预约码 ' + item.reservationCode : '仍在招募'}}</text>
+        <text class="booking-caption">
+          {{item.isArrived ? '已到店 · 等待分房' : item.isScheduled ? '请开始前到店' : item.isNoShow ? '已过开始时间' : '报名截止 ' + item.joinDeadlineLabel}}
+        </text>
+      </view>
+      <button
+        wx:if="{{item.reservationCode}}"
+        class="booking-action"
+        data-code="{{item.reservationCode}}"
+        catchtap="openVerification"
+      >
+        核验
+      </button>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{sheetVisible}}" class="verify-layer">
+  <view class="verify-mask" bindtap="closeVerification"></view>
+  <view class="verify-sheet" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="verify-sheet__head">
+      <view>
+        <text class="admin-kicker">VERIFY RESERVATION</text>
+        <text class="verify-sheet__title brand-serif">核验预约码</text>
+      </view>
+      <button class="sheet-close" bindtap="closeVerification">×</button>
+    </view>
+
+    <view class="code-field">
+      <text class="code-field__label">四位预约码</text>
+      <input
+        class="code-input"
+        type="number"
+        maxlength="4"
+        focus="{{sheetVisible}}"
+        value="{{verificationCode}}"
+        placeholder="请输入 6837"
+        placeholder-class="code-placeholder"
+        bindinput="onCodeInput"
+        confirm-type="search"
+        bindconfirm="verifyCode"
+      />
+      <button class="verify-submit" bindtap="verifyCode" loading="{{verifying}}">查询预约</button>
+    </view>
+
+    <text wx:if="{{verificationError}}" class="verify-error">{{verificationError}}</text>
+
+    <view wx:if="{{verificationTeam}}" class="verify-result">
+      <view class="verify-result__top">
+        <view>
+          <text class="verify-result__time brand-serif">{{verificationTeam.timeLabel}}</text>
+          <text class="verify-result__date">{{verificationTeam.dateLabel}} · {{verificationTeam.count}} 人</text>
+        </view>
+        <text class="verify-result__status">{{verificationTeam.statusLabel}}</text>
+      </view>
+
+      <view class="verify-members">
+        <text wx:for="{{verificationTeam.seats}}" wx:key="id" class="verify-member">
+          {{item.empty ? '＋' : item.initial}}
+        </text>
+        <text class="verify-members__copy">
+          {{verificationTeam.members[0].name}}的牌局 · 预约码 {{verificationTeam.reservationCode}}
+        </text>
+      </view>
+
+      <button
+        wx:if="{{verificationTeam.status === 'SCHEDULED' || verificationTeam.status === 'NO_SHOW'}}"
+        class="confirm-arrival-button"
+        bindtap="confirmArrival"
+      >
+        确认四位已到店
+      </button>
+
+      <view wx:if="{{verificationTeam.status === 'ARRIVED'}}" class="room-picker">
+        <text class="room-picker__title">选择未开台包厢</text>
+        <view wx:if="{{availableRooms.length}}" class="room-picker__grid">
+          <button
+            wx:for="{{availableRooms}}"
+            wx:key="id"
+            class="room-choice {{selectedRoomId === item.id ? 'is-selected' : ''}}"
+            data-id="{{item.id}}"
+            bindtap="selectRoom"
+          >
+            <text class="room-choice__number brand-serif">{{item.code}}</text>
+            <text class="room-choice__name">{{item.name}}</text>
+            <text class="room-choice__state">未开台</text>
+          </button>
+        </view>
+        <text wx:else class="no-room-copy">当前没有空包厢，请先现场协调或调整房态。</text>
+        <button class="primary-button open-room-button" bindtap="confirmOpen" loading="{{confirmingOpen}}">
+          <text class="primary-button__label">确认开台</text>
+          <text class="primary-button__chevron">›</text>
+        </button>
+      </view>
+
+      <view wx:if="{{verificationTeam.status === 'OPEN'}}" class="opened-result">
+        <text>已开台 · {{verificationTeam.roomName}}</text>
+      </view>
+    </view>
+  </view>
+</view>

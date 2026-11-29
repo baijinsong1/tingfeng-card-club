@@ -1,0 +1,111 @@
+<view class="reservation-page" wx:if="{{team}}">
+  <view class="safe-top" style="height: {{statusBarHeight}}px;"></view>
+
+  <view class="reservation-header">
+    <view>
+      <text class="page-header__eyebrow">ARRIVAL PASS</text>
+      <text class="page-header__title">我的预约</text>
+    </view>
+  </view>
+
+  <view class="success-head">
+    <view class="success-seal">✓</view>
+    <view>
+      <text class="success-kicker">THE TABLE IS COMPLETE</text>
+      <view class="success-title brand-serif">
+        <text>{{team.isOpen ? '已经开台，' : '四位到齐，'}}</text>
+        <text>{{team.isOpen ? '尽兴这一局。' : '今晚见。'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="arrival-ticket">
+    <view class="ticket-top">
+      <view class="ticket-time">
+        <text class="ticket-label">开始时间</text>
+        <text class="ticket-clock brand-serif">{{team.timeLabel}}</text>
+        <text class="ticket-date">{{team.dateLabel}}</text>
+      </view>
+      <view class="ticket-remaining">
+        <text class="ticket-label">{{team.isOpen ? '实际开台' : '距开始'}}</text>
+        <text class="ticket-remaining__value brand-serif">
+          {{team.isOpen ? team.openedAtLabel : team.countdownLabel}}
+        </text>
+      </view>
+    </view>
+
+    <view class="ticket-dash">
+      <view class="ticket-notch"></view>
+      <view class="ticket-line"></view>
+      <view class="ticket-notch"></view>
+    </view>
+
+    <view class="deadline-row">
+      <text>{{team.isOpen ? '实际包厢' : '请在开始时间前到店'}}</text>
+      <text class="deadline-value brand-serif">{{team.isOpen ? team.roomName : team.timeLabel + ' 前'}}</text>
+    </view>
+
+    <view class="code-box" wx:if="{{team.reservationCode}}">
+      <view>
+        <text class="ticket-label">到店预约码</text>
+        <text class="reservation-code brand-serif">{{team.reservationCode}}</text>
+      </view>
+      <button class="copy-button" bindtap="copyCode" aria-label="复制预约码">复</button>
+    </view>
+  </view>
+
+  <view class="info-card">
+    <view class="info-mark">址</view>
+    <view>
+      <text class="info-card__title">听风牌社棋牌室</text>
+      <text class="info-card__copy">到店后向前台出示预约码</text>
+    </view>
+  </view>
+
+  <view class="info-card">
+    <view class="info-mark">门</view>
+    <view>
+      <text class="info-card__title">{{team.isOpen ? team.roomName : '包厢由管理员现场协调'}}</text>
+      <text class="info-card__copy">{{team.isOpen ? '请前往已开台包厢' : '成团不等于锁定具体房间'}}</text>
+    </view>
+  </view>
+
+  <view class="arrival-steps">
+    <text class="eyebrow">ARRIVAL STEPS</text>
+    <view class="steps-grid">
+      <view class="arrival-step is-done">
+        <view class="step-circle">✓</view>
+        <text class="step-title">四人已成团</text>
+        <text class="step-note">预约已生成</text>
+      </view>
+      <view class="arrival-step {{team.isArrived || team.isOpen ? 'is-done' : 'is-current'}}">
+        <view class="step-circle">{{team.isArrived || team.isOpen ? '✓' : '2'}}</view>
+        <text class="step-title">开始前到店</text>
+        <text class="step-note">请预留路上时间</text>
+      </view>
+      <view class="arrival-step {{team.isOpen ? 'is-done' : ''}}">
+        <view class="step-circle">{{team.isOpen ? '✓' : '3'}}</view>
+        <text class="step-title">管理员核验并分房</text>
+        <text class="step-note">现场按包厢实况安排</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="reservation-actions">
+    <button class="secondary-action" bindtap="contactStore">联系门店</button>
+    <button class="primary-button compact-action" bindtap="copyCode">
+      <text class="primary-button__label">复制预约码</text>
+      <text class="primary-button__chevron">›</text>
+    </button>
+  </view>
+</view>
+
+<view class="reservation-page" wx:else>
+  <view class="safe-top" style="height: {{statusBarHeight}}px;"></view>
+  <view class="empty-state">
+    <view class="empty-state__mark">候</view>
+    <text class="empty-state__title">还没有预约</text>
+    <text class="empty-state__copy">选一个开始时间，发起牌局或加入正在等人的一桌。</text>
+    <button class="empty-action" bindtap="goTeams">去找一桌</button>
+  </view>
+</view>

@@ -1,0 +1,32 @@
+<view class="custom-tabbar">
+  <view class="custom-tabbar__inner">
+    <view
+      wx:for="{{items}}"
+      wx:key="pagePath"
+      class="custom-tab {{selected === index ? 'is-active' : ''}}"
+      data-index="{{index}}"
+      bindtap="switchTab"
+      role="button"
+      aria-label="{{item.text}}"
+    >
+      <view class="tab-icon tab-icon--{{item.icon}}">
+        <block wx:if="{{item.icon === 'home'}}">
+          <view class="home-roof"></view>
+          <view class="home-body"></view>
+        </block>
+        <block wx:elif="{{item.icon === 'users'}}">
+          <view class="user-head user-head--left"></view>
+          <view class="user-head user-head--right"></view>
+          <view class="user-head user-head--center"></view>
+          <view class="user-body"></view>
+        </block>
+        <block wx:else>
+          <view class="single-user-head"></view>
+          <view class="single-user-body"></view>
+        </block>
+      </view>
+      <text class="custom-tab__label">{{item.text}}</text>
+      <view class="custom-tab__dot"></view>
+    </view>
+  </view>
+</view>

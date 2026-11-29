@@ -1,0 +1,157 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+
+const storage = new Map();
+const calls = {
+  toasts: [],
+  navigations: []
+};
+
+global.wx = {
+  getStorageSync(key) {
+    return storage.get(key);
+  },
+  setStorageSync(key, value) {
+    storage.set(key, JSON.parse(JSON.stringify(value)));
+  },
+  getWindowInfo() {
+    return { statusBarHeight: 24, windowWidth: 390 };
+  },
+  setNavigationBarColor() {},
+  showToast(options) {
+    calls.toasts.push(options);
+  },
+  showModal(options) {
+    if (options && options.success) options.success({ confirm: true, cancel: false });
+  },
+  switchTab(options) {
+    calls.navigations.push({ type: "switchTab", url: options.url });
+  },
+  navigateTo(options) {
+    calls.navigations.push({ type: "navigateTo", url: options.url });
+  },
+  redirectTo(options) {
+    calls.navigations.push({ type: "redirectTo", url: options.url });
+  },
+  navigateBack() {
+    calls.navigations.push({ type: "navigateBack" });
+  },
+  setClipboardData(options) {
+    calls.navigations.push({ type: "clipboard", data: options.data });
+  },
+  showShareMenu() {},
+  stopPullDownRefresh() {}
+};
+
+global.getCurrentPages = () => [{}, {}];
+const realSetTimeout = global.setTimeout;
+
+const store = require("../miniprogram/services/store");
+
+function loadPage(relativePath) {
+  const absolute = path.resolve(__dirname, "../miniprogram", relativePath);
+  let config;
+  global.Page = (pageConfig) => {
+    config = pageConfig;
+  };
+  delete require.cache[absolute];
+  require(absolute);
+  const instance = {
+    ...config,
+    data: JSON.parse(JSON.stringify(config.data)),
+    setData(patch) {
+      Object.assign(this.data, patch);
+    },
+    getTabBar() {
+      return { setData() {} };
+    }
+  };
+  return instance;
+}
+
+test.beforeEach(() => {
+  storage.clear();
+  calls.toasts.length = 0;
+  calls.navigations.length = 0;
+  global.setTimeout = (callback) => {
+    callback();
+    return 0;
+  };
+  store.resetDemoData();
+});
+
+test.after(() => {
+  global.setTimeout = realSetTimeout;
+});
+
+test("首页页面加载五间包厢和独立组队入口", () => {
+  const page = loadPage("pages/home/index.js");
+  page.onLoad();
+  page.onShow();
+  assert.equal(page.data.rooms.length, 5);
+  assert.equal(page.data.availableCount, 2);
+  page.goTeams();
+  assert.equal(calls.navigations[0].url, "/pages/teams/index");
+});
+
+test("组队页可切换日期并打开牌局", () => {
+  const page = loadPage("pages/teams/index.js");
+  page.onLoad();
+  page.onShow();
+  assert.ok(page.data.teams.length >= 3);
+  const nextDate = page.data.dateOptions[1];
+  page.changeDate({ currentTarget: { dataset: { key: nextDate.key } } });
+  assert.equal(page.data.selectedDateKey, nextDate.key);
+});
+
+test("创建页可以选择时间并生成无包厢牌局", () => {
+  const page = loadPage("pages/create/index.js");
+  page.onLoad();
+  assert.ok(page.data.timeSlots.length > 0);
+  assert.ok(page.data.selectedTime);
+  page.createTeam();
+  assert.ok(calls.toasts.some((item) => item.title === "牌局已发起"));
+  assert.ok(calls.navigations.some((item) => item.type === "redirectTo" && item.url.includes("/pages/detail/index")));
+});
+
+test("第四位顾客加入后进入我的预约", () => {
+  const teams = store.getTeams();
+  const recruiting = teams.teams.find((team) => team.isRecruiting && team.remaining === 1);
+  assert.ok(recruiting);
+  const page = loadPage("pages/detail/index.js");
+  page.onLoad({ id: recruiting.id });
+  page.onShow();
+  assert.equal(page.data.team.count, 3);
+  page.joinTeam();
+  assert.ok(calls.navigations.some((item) => item.type === "switchTab" && item.url === "/pages/reservation/index"));
+
+  const reservation = loadPage("pages/reservation/index.js");
+  reservation.onLoad();
+  reservation.onShow();
+  assert.equal(reservation.data.team.count, 4);
+  assert.match(reservation.data.team.reservationCode, /^\d{4}$/);
+});
+
+test("管理端填写预约码、确认到店并选择包厢开台", () => {
+  const page = loadPage("pages/admin/index.js");
+  page.onLoad();
+  page.onShow();
+  assert.equal(page.data.rooms.length, 5);
+
+  page.openVerification();
+  page.onCodeInput({ detail: { value: "6837" } });
+  page.verifyCode();
+  assert.equal(page.data.verificationTeam.reservationCode, "6837");
+  assert.equal(page.data.verificationTeam.status, "SCHEDULED");
+
+  page.confirmArrival();
+  assert.equal(page.data.verificationTeam.status, "ARRIVED");
+  assert.equal(page.data.availableRooms.length, 2);
+
+  page.selectRoom({ currentTarget: { dataset: { id: "2" } } });
+  page.confirmOpen();
+  const home = store.getHomeData();
+  assert.equal(home.availableCount, 1);
+  assert.ok(calls.toasts.some((item) => String(item.title).includes("已开台")));
+});

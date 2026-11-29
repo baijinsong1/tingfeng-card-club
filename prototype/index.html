@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b2b26" />
+    <title>听风牌社 · 组队预约原型</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <svg class="icon-sprite" aria-hidden="true">
+      <symbol id="i-home" viewBox="0 0 24 24">
+        <path d="M3.5 10.3 12 3l8.5 7.3v9.2a1.5 1.5 0 0 1-1.5 1.5h-4.5v-6.5h-5V21H5a1.5 1.5 0 0 1-1.5-1.5z" />
+      </symbol>
+      <symbol id="i-users" viewBox="0 0 24 24">
+        <path d="M16 20v-1.7c0-2.4-2.2-4.3-4.8-4.3H8.8C6.2 14 4 15.9 4 18.3V20" />
+        <circle cx="10" cy="7.5" r="3.5" />
+        <path d="M16.5 4.2a3.3 3.3 0 0 1 0 6.4M17.2 14.2c1.8.5 2.8 1.9 2.8 3.6V20" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="3.5" />
+        <path d="M5 20c.5-4 3.1-6.2 7-6.2s6.5 2.2 7 6.2" />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7v5.4l3.4 2" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="m9 5 7 7-7 7" />
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24">
+        <path d="m15 5-7 7 7 7" />
+      </symbol>
+      <symbol id="i-share" viewBox="0 0 24 24">
+        <circle cx="18" cy="5" r="2.5" />
+        <circle cx="6" cy="12" r="2.5" />
+        <circle cx="18" cy="19" r="2.5" />
+        <path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12.5 4.4 4.3L19 7.5" />
+      </symbol>
+      <symbol id="i-door" viewBox="0 0 24 24">
+        <path d="M5 21h14M7 21V4.5h10V21M10 12h.01" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" />
+        <circle cx="12" cy="10" r="2.3" />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <rect x="8" y="8" width="11" height="12" rx="2" />
+        <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="m15.5 15.5 4 4" />
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="m14 5 5 5M4 20l3.8-.8L20 7a2.1 2.1 0 0 0-3-3L4.8 16.2z" />
+      </symbol>
+    </svg>
+
+    <div class="prototype-shell">
+      <aside class="story-panel" aria-label="原型导航">
+        <div class="story-topline">
+          <span class="eyebrow">INTERACTIVE PROTOTYPE</span>
+          <span class="version-tag">PRD V1.1</span>
+        </div>
+
+        <div class="story-brand">
+          <img src="../assets/tingfeng-avatar-144.png" alt="听风牌社标志" />
+          <div>
+            <p>听风牌社</p>
+            <span>TING FENG CARD CLUB</span>
+          </div>
+        </div>
+
+        <h1>先成团，<br />再见面。</h1>
+        <p class="story-copy">
+          组队与包厢分开处理。用户选择开始时间，四人成团后到店；管理员在
+          现场根据五间包厢实况完成分房与开台。
+        </p>
+
+        <div class="story-flow" aria-label="核心流程">
+          <span>选时间</span><i></i><span>四人成团</span><i></i><span>开始前到店</span><i></i><span>现场分房</span>
+        </div>
+
+        <nav class="screen-nav" aria-label="页面目录">
+          <button class="screen-nav-item is-active" data-screen="home">
+            <span>01</span><b>首页包厢实况</b><small>ROOM STATUS</small>
+          </button>
+          <button class="screen-nav-item" data-screen="teams">
+            <span>02</span><b>组队预约列表</b><small>TEAM BOARD</small>
+          </button>
+          <button class="screen-nav-item" data-screen="create">
+            <span>03</span><b>创建牌局</b><small>CREATE A TABLE</small>
+          </button>
+          <button class="screen-nav-item" data-screen="detail">
+            <span>04</span><b>招募详情</b><small>OPEN SEAT</small>
+          </button>
+          <button class="screen-nav-item" data-screen="reservation">
+            <span>05</span><b>已成团预约</b><small>ARRIVAL PASS</small>
+          </button>
+          <button class="screen-nav-item" data-screen="admin">
+            <span>06</span><b>管理后台</b><small>FLOOR MANAGER</small>
+          </button>
+        </nav>
+
+        <div class="palette-note">
+          <span style="--swatch: #123b34"></span>
+          <span style="--swatch: #f4e8d1"></span>
+          <span style="--swatch: #c79b56"></span>
+          <p>墨绿 / 米白 / 暗金</p>
+        </div>
+      </aside>
+
+      <main class="preview-stage">
+        <div class="stage-toolbar">
+          <p><span></span> 微信小程序 · 390 × 844</p>
+          <div class="stage-actions">
+            <button id="reset-prototype" class="stage-action">重置演示</button>
+            <button class="stage-action is-strong" data-screen="admin">进入管理端</button>
+          </div>
+        </div>
+
+        <div class="device-wrap">
+          <div class="device-halo"></div>
+          <div class="phone-shell">
+            <div class="phone-screen">
+              <div class="status-bar" aria-hidden="true">
+                <span>9:41</span>
+                <div class="status-icons">
+                  <span class="signal"></span>
+                  <span class="wifi"></span>
+                  <span class="battery"></span>
+                </div>
+              </div>
+
+              <div class="app-viewport" id="app-viewport">
+                <section class="screen is-active home-screen" data-view="home" aria-label="首页">
+                  <header class="app-brandbar">
+                    <img src="../assets/tingfeng-avatar-144.png" alt="" />
+                    <div>
+                      <strong>听风牌社</strong>
+                      <span>五间包厢 · 四人成局</span>
+                    </div>
+                    <button class="round-icon-button" data-screen="admin" aria-label="进入管理端">
+                      <svg><use href="#i-door"></use></svg>
+                    </button>
+                  </header>
+
+                  <div class="home-intro">
+                    <div class="wind-glyph" aria-hidden="true">风</div>
+                    <p class="kicker">TODAY · 周日</p>
+                    <h2>今晚，<br />哪一桌在等你？</h2>
+                    <div class="available-summary">
+                      <strong>2</strong>
+                      <span>间包厢<br />当前未开台</span>
+                      <div class="summary-rule"></div>
+                      <small>房态实时更新</small>
+                    </div>
+                  </div>
+
+                  <div class="section-heading">
+                    <div>
+                      <span>01 / ROOM STATUS</span>
+                      <h3>包厢实况</h3>
+                    </div>
+                    <button class="text-button" data-action="refresh">刷新</button>
+                  </div>
+
+                  <div class="room-grid" aria-label="五间包厢状态">
+                    <button class="room-card is-occupied" data-room="1">
+                      <span class="room-index">01</span>
+                      <span class="room-state"><i></i>已开台</span>
+                      <strong>壹号包厢</strong>
+                      <small>使用中 · 请勿打扰</small>
+                    </button>
+                    <button class="room-card is-open" data-room="2">
+                      <span class="room-index">02</span>
+                      <span class="room-state"><i></i>未开台</span>
+                      <strong>贰号包厢</strong>
+                      <small>当前空闲</small>
+                    </button>
+                    <button class="room-card is-occupied" data-room="3">
+                      <span class="room-index">03</span>
+                      <span class="room-state"><i></i>已开台</span>
+                      <strong>叁号包厢</strong>
+                      <small>使用中 · 请勿打扰</small>
+                    </button>
+                    <button class="room-card is-open" data-room="4">
+                      <span class="room-index">04</span>
+                      <span class="room-state"><i></i>未开台</span>
+                      <strong>肆号包厢</strong>
+                      <small>当前空闲</small>
+                    </button>
+                    <button class="room-card is-occupied room-card-wide" data-room="5">
+                      <div>
+                        <span class="room-index">05</span>
+                        <span class="room-state"><i></i>已开台</span>
+                      </div>
+                      <strong>伍号包厢</strong>
+                      <small>使用中 · 请勿打扰</small>
+                      <span class="room-watermark">伍</span>
+                    </button>
+                  </div>
+
+                  <button class="group-entry-card" data-screen="teams">
+                    <span class="entry-label">INDEPENDENT TEAM BOOKING</span>
+                    <div>
+                      <h3>组队预约</h3>
+                      <p>选好开始时间，凑齐四位牌友。</p>
+                    </div>
+                    <span class="entry-arrow"><svg><use href="#i-chevron"></use></svg></span>
+                    <span class="entry-fan" aria-hidden="true"></span>
+                  </button>
+                </section>
+
+                <section class="screen teams-screen" data-view="teams" aria-label="组队预约列表">
+                  <header class="subpage-header">
+                    <button class="back-button" data-screen="home" aria-label="返回首页">
+                      <svg><use href="#i-back"></use></svg>
+                    </button>
+                    <div>
+                      <span>BOOK A TABLE</span>
+                      <h2>组队预约</h2>
+                    </div>
+                    <button class="round-icon-button" data-screen="admin" aria-label="进入管理端">
+                      <svg><use href="#i-door"></use></svg>
+                    </button>
+                  </header>
+
+                  <div class="date-strip" role="tablist" aria-label="选择日期">
+                    <button class="date-chip is-active" role="tab" aria-selected="true">
+                      <span>今天</span><b>11.29</b><small>周日</small>
+                    </button>
+                    <button class="date-chip" role="tab" aria-selected="false">
+                      <span>明天</span><b>11.30</b><small>周一</small>
+                    </button>
+                    <button class="date-chip" role="tab" aria-selected="false">
+                      <span>后天</span><b>12.01</b><small>周二</small>
+                    </button>
+                    <button class="date-chip date-chip-more" aria-label="选择其他日期">
+                      <span>更多</span><b>＋</b><small>日期</small>
+                    </button>
+                  </div>
+
+                  <div class="list-heading">
+                    <div>
+                      <p>今晚可加入</p>
+                      <span>3 场牌局正在等人</span>
+                    </div>
+                    <span class="live-badge"><i></i>实时</span>
+                  </div>
+
+                  <div class="team-list">
+                    <button class="team-row" data-screen="detail">
+                      <div class="team-time">
+                        <b>19:30</b>
+                        <span>还差 1 人</span>
+                      </div>
+                      <div class="timeline-node"><i></i></div>
+                      <div class="team-content">
+                        <div class="team-meta"><span>队长 · 山岚</span><em>报名 19:15 截止</em></div>
+                        <div class="seat-progress">
+                          <div class="mini-seats">
+                            <i class="filled"></i><i class="filled"></i><i class="filled"></i><i></i>
+                          </div>
+                          <b>3 / 4</b>
+                        </div>
+                        <div class="team-footer">
+                          <span><svg><use href="#i-clock"></use></svg>今晚开场</span>
+                          <strong>加入牌局 <svg><use href="#i-chevron"></use></svg></strong>
+                        </div>
+                      </div>
+                    </button>
+
+                    <button class="team-row" data-screen="detail">
+                      <div class="team-time">
+                        <b>20:30</b>
+                        <span>还差 2 人</span>
+                      </div>
+                      <div class="timeline-node"><i></i></div>
+                      <div class="team-content">
+                        <div class="team-meta"><span>队长 · 木野</span><em>报名 20:15 截止</em></div>
+                        <div class="seat-progress">
+                          <div class="mini-seats">
+                            <i class="filled"></i><i class="filled"></i><i></i><i></i>
+                          </div>
+                          <b>2 / 4</b>
+                        </div>
+                        <div class="team-footer">
+                          <span><svg><use href="#i-clock"></use></svg>今晚开场</span>
+                          <strong>加入牌局 <svg><use href="#i-chevron"></use></svg></strong>
+                        </div>
+                      </div>
+                    </button>
+
+                    <button class="team-row is-full" data-screen="reservation">
+                      <div class="team-time">
+                        <b>21:30</b>
+                        <span>已成团</span>
+                      </div>
+                      <div class="timeline-node"><i></i></div>
+                      <div class="team-content">
+                        <div class="team-meta"><span>队长 · 阿青</span><em>预约 2468</em></div>
+                        <div class="seat-progress">
+                          <div class="mini-seats">
+                            <i class="filled"></i><i class="filled"></i><i class="filled"></i><i class="filled"></i>
+                          </div>
+                          <b>4 / 4</b>
+                        </div>
+                        <div class="team-footer">
+                          <span><svg><use href="#i-check"></use></svg>已成团</span>
+                          <strong>查看预约 <svg><use href="#i-chevron"></use></svg></strong>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+
+                  <div class="list-note">
+                    <svg><use href="#i-door"></use></svg>
+                    <p>组队不锁定包厢。四人成团后，请在开始时间前到店，由管理员协调房间。</p>
+                  </div>
+
+                  <div class="sticky-action">
+                    <button class="primary-button" data-screen="create">
+                      <span>发起组队</span>
+                      <small>选择开始时间</small>
+                      <svg><use href="#i-chevron"></use></svg>
+                    </button>
+                  </div>
+                </section>
+
+                <section class="screen create-screen" data-view="create" aria-label="创建牌局">
+                  <header class="subpage-header">
+                    <button class="back-button" data-screen="teams" aria-label="返回组队页">
+                      <svg><use href="#i-back"></use></svg>
+                    </button>
+                    <div>
+                      <span>CREATE A TABLE</span>
+                      <h2>发起组队</h2>
+                    </div>
+                    <span class="step-count">01 / 02</span>
+                  </header>
+
+                  <div class="create-title">
+                    <p>四席一桌</p>
+                    <h3>什么时候<br />想开这一局？</h3>
+                  </div>
+
+                  <div class="form-section">
+                    <label class="form-label">选择日期</label>
+                    <div class="compact-dates">
+                      <button class="compact-date is-active"><span>今天</span><b>11.29</b></button>
+                      <button class="compact-date"><span>明天</span><b>11.30</b></button>
+                      <button class="compact-date"><span>周二</span><b>12.01</b></button>
+                    </div>
+                  </div>
+
+                  <div class="form-section">
+                    <div class="form-line">
+                      <label class="form-label">开始时间</label>
+                      <span>30 分钟为一个时段</span>
+                    </div>
+                    <div class="time-grid" role="radiogroup" aria-label="选择开始时间">
+                      <button class="time-option" role="radio" aria-checked="false">18:30</button>
+                      <button class="time-option" role="radio" aria-checked="false">19:00</button>
+                      <button class="time-option is-disabled" disabled>19:30</button>
+                      <button class="time-option is-selected" role="radio" aria-checked="true">20:00</button>
+                      <button class="time-option" role="radio" aria-checked="false">20:30</button>
+                      <button class="time-option" role="radio" aria-checked="false">21:00</button>
+                    </div>
+                  </div>
+
+                  <div class="rule-card">
+                    <div class="rule-card-head">
+                      <span>预约规则</span>
+                      <b>4 人成团</b>
+                    </div>
+                    <ul>
+                      <li><span>01</span>报名截止：开始前 15 分钟</li>
+                      <li><span>02</span>到店时间：开始时间之前</li>
+                      <li><span>03</span>包厢安排：管理员到店后协调</li>
+                    </ul>
+                  </div>
+
+                  <div class="selected-summary">
+                    <span>YOUR TABLE</span>
+                    <div><b>11月29日 · 周日</b><strong>20:00</strong></div>
+                    <p>还差 3 位牌友，分享后即可开始招募。</p>
+                  </div>
+
+                  <div class="sticky-action">
+                    <button class="primary-button" data-action="create-team">
+                      <span>邀请牌友，开始招募</span>
+                      <svg><use href="#i-chevron"></use></svg>
+                    </button>
+                  </div>
+                </section>
+
+                <section class="screen detail-screen" data-view="detail" aria-label="牌局详情">
+                  <header class="subpage-header">
+                    <button class="back-button" data-screen="teams" aria-label="返回组队页">
+                      <svg><use href="#i-back"></use></svg>
+                    </button>
+                    <div>
+                      <span>OPEN SEAT</span>
+                      <h2>牌局详情</h2>
+                    </div>
+                    <button class="round-icon-button" data-action="share" aria-label="邀请好友">
+                      <svg><use href="#i-share"></use></svg>
+                    </button>
+                  </header>
+
+                  <div class="detail-hero">
+                    <div class="detail-date">11月29日 · 周日</div>
+                    <div class="detail-time">20:00</div>
+                    <p>今晚开场 · 请在开始前到店</p>
+                    <span class="detail-status"><i></i>报名 19:45 截止</span>
+                  </div>
+
+                  <div class="detail-panel">
+                    <div class="panel-title">
+                      <div>
+                        <span>TABLE MEMBERS</span>
+                        <h3>本局牌友</h3>
+                      </div>
+                      <strong><em id="detail-seat-count">3</em> / 4</strong>
+                    </div>
+
+                    <div class="member-seats">
+                      <div class="member-seat">
+                        <span class="avatar avatar-one">岚</span>
+                        <b>山岚</b>
+                        <small>队长</small>
+                      </div>
+                      <div class="member-seat">
+                        <span class="avatar avatar-two">野</span>
+                        <b>木野</b>
+                        <small>已加入</small>
+                      </div>
+                      <div class="member-seat">
+                        <span class="avatar avatar-three">青</span>
+                        <b>阿青</b>
+                        <small>已加入</small>
+                      </div>
+                      <div class="member-seat is-empty" id="empty-seat">
+                        <span class="empty-seat-mark">＋</span>
+                        <b>等待牌友</b>
+                        <small>还差 1 人</small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="arrival-note">
+                    <svg><use href="#i-door"></use></svg>
+                    <div>
+                      <b>预约本局，不预约包厢</b>
+                      <p>满 4 人后生成预约码。到店后由管理员根据现场房态安排包厢。</p>
+                    </div>
+                  </div>
+
+                  <button class="invite-line" data-action="share">
+                    <span><svg><use href="#i-share"></use></svg>邀请一位牌友</span>
+                    <svg><use href="#i-chevron"></use></svg>
+                  </button>
+
+                  <div class="sticky-action">
+                    <button class="primary-button" data-action="join-team">
+                      <span>加入这个牌局</span>
+                      <small id="join-seat-copy">当前 3 / 4</small>
+                      <svg><use href="#i-chevron"></use></svg>
+                    </button>
+                  </div>
+                </section>
+
+                <section class="screen reservation-screen" data-view="reservation" aria-label="已成团预约">
+                  <header class="subpage-header">
+                    <button class="back-button" data-screen="teams" aria-label="返回组队页">
+                      <svg><use href="#i-back"></use></svg>
+                    </button>
+                    <div>
+                      <span>ARRIVAL PASS</span>
+                      <h2>我的预约</h2>
+                    </div>
+                    <span class="header-placeholder"></span>
+                  </header>
+
+                  <div class="success-head">
+                    <span class="success-seal"><svg><use href="#i-check"></use></svg></span>
+                    <div>
+                      <p>THE TABLE IS COMPLETE</p>
+                      <h3>四位到齐，<br />今晚见。</h3>
+                    </div>
+                  </div>
+
+                  <div class="arrival-ticket">
+                    <div class="ticket-top">
+                      <div>
+                        <span>开始时间</span>
+                        <strong>20:00</strong>
+                        <small>11月29日 · 周日</small>
+                      </div>
+                      <div class="ticket-countdown">
+                        <span>距开始</span>
+                        <b>42</b>
+                        <small>分钟</small>
+                      </div>
+                    </div>
+
+                    <div class="ticket-divider"><i></i><span></span><i></i></div>
+
+                    <div class="arrival-deadline">
+                      <span>请在开始时间前到店</span>
+                      <strong>20:00 前</strong>
+                    </div>
+
+                    <div class="code-block">
+                      <div>
+                        <span>到店预约码</span>
+                        <b>6837</b>
+                      </div>
+                      <button data-action="copy-code" aria-label="复制预约码">
+                        <svg><use href="#i-copy"></use></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="reservation-info">
+                    <div>
+                      <svg><use href="#i-pin"></use></svg>
+                      <span><b>听风牌社棋牌室</b><small>到店后向前台出示预约码</small></span>
+                    </div>
+                    <div>
+                      <svg><use href="#i-door"></use></svg>
+                      <span><b>包厢由管理员现场协调</b><small>成团不等于锁定具体房间</small></span>
+                    </div>
+                  </div>
+
+                  <div class="journey-card">
+                    <span class="journey-label">ARRIVAL STEPS</span>
+                    <div class="journey-step is-done">
+                      <i><svg><use href="#i-check"></use></svg></i>
+                      <div><b>四人已成团</b><small>19:16</small></div>
+                    </div>
+                    <div class="journey-step is-current">
+                      <i>2</i>
+                      <div><b>开始前到店</b><small>请预留路上时间</small></div>
+                    </div>
+                    <div class="journey-step">
+                      <i>3</i>
+                      <div><b>管理员核验并分房</b><small>现场按包厢实况安排</small></div>
+                    </div>
+                  </div>
+
+                  <div class="reservation-actions">
+                    <button class="secondary-button" data-screen="home">返回首页</button>
+                    <button class="primary-button compact" data-screen="admin">
+                      <span>查看管理视角</span>
+                      <svg><use href="#i-chevron"></use></svg>
+                    </button>
+                  </div>
+                </section>
+
+                <section class="screen admin-screen" data-view="admin" aria-label="管理后台">
+                  <header class="admin-header">
+                    <div>
+                      <p>FLOOR MANAGER</p>
+                      <h2>今晚现场</h2>
+                    </div>
+                    <div class="admin-live">
+                      <i></i>
+                      <span>营业中</span>
+                      <b>20:18</b>
+                    </div>
+                  </header>
+
+                  <div class="admin-summary">
+                    <div><span>未开台</span><b id="admin-open-count">2</b></div>
+                    <div><span>已开台</span><b>3</b></div>
+                    <div><span>待到店</span><b>4</b></div>
+                  </div>
+
+                  <div class="admin-section-head">
+                    <div><span>01 / LIVE ROOMS</span><h3>包厢实况</h3></div>
+                    <button class="text-button" data-action="refresh">同步</button>
+                  </div>
+
+                  <div class="admin-room-grid">
+                    <button class="admin-room is-busy" data-room="1"><b>01</b><span>已开台</span><small>21:40 结束</small></button>
+                    <button class="admin-room is-free" data-room="2"><b>02</b><span>未开台</span><small>可选择</small></button>
+                    <button class="admin-room is-busy" data-room="3"><b>03</b><span>已开台</span><small>22:15 结束</small></button>
+                    <button class="admin-room is-free" data-room="4"><b>04</b><span>未开台</span><small>可选择</small></button>
+                    <button class="admin-room is-busy" data-room="5"><b>05</b><span>已开台</span><small>23:00 结束</small></button>
+                  </div>
+
+                  <button class="admin-alert">
+                    <span>!</span>
+                    <div><b>20:30 有 3 组已预约</b><p>当前 2 间空闲，请提前协调。</p></div>
+                    <svg><use href="#i-chevron"></use></svg>
+                  </button>
+
+                  <div class="admin-section-head appointments-head">
+                    <div><span>02 / ARRIVALS</span><h3>待到店</h3></div>
+                    <button class="search-button" aria-label="搜索预约"><svg><use href="#i-search"></use></svg></button>
+                  </div>
+
+                  <div class="admin-booking-list">
+                    <article class="admin-booking is-now">
+                      <div class="booking-time"><b>20:00</b><span>4/4</span></div>
+                      <div class="booking-body">
+                        <div><b>山岚的牌局</b><span>预约码 6837</span></div>
+                        <p>4 人已到店 · 等待分房</p>
+                      </div>
+                      <button class="assign-button" data-action="open-assign">分房</button>
+                    </article>
+                    <article class="admin-booking">
+                      <div class="booking-time"><b>20:30</b><span>4/4</span></div>
+                      <div class="booking-body">
+                        <div><b>木野的牌局</b><span>预约码 5192</span></div>
+                        <p>预计 20:24 到店</p>
+                      </div>
+                      <button class="assign-button is-quiet" data-action="search-booking">核验</button>
+                    </article>
+                    <article class="admin-booking">
+                      <div class="booking-time"><b>21:00</b><span>3/4</span></div>
+                      <div class="booking-body">
+                        <div><b>阿青的牌局</b><span>招募中</span></div>
+                        <p>19:45 报名截止</p>
+                      </div>
+                      <span class="booking-status">招募中</span>
+                    </article>
+                  </div>
+                </section>
+              </div>
+
+              <nav class="tab-bar" aria-label="底部导航">
+                <button class="tab-item is-active" data-screen="home">
+                  <svg><use href="#i-home"></use></svg><span>首页</span>
+                </button>
+                <button class="tab-item" data-screen="teams">
+                  <svg><use href="#i-users"></use></svg><span>组队</span>
+                </button>
+                <button class="tab-item" data-screen="reservation">
+                  <svg><use href="#i-user"></use></svg><span>我的</span>
+                </button>
+              </nav>
+
+              <div class="assign-sheet" id="assign-sheet" aria-hidden="true">
+                <button class="sheet-scrim" data-action="close-assign" aria-label="关闭"></button>
+                <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="assign-title">
+                  <div class="sheet-handle"></div>
+                  <span class="sheet-kicker">OPEN A ROOM</span>
+                  <h3 id="assign-title">为“山岚的牌局”分房</h3>
+                  <p>20:00 · 4 人到店 · 预约码 6837</p>
+                  <div class="room-choice-row">
+                    <button class="room-choice is-selected" data-room-choice="2"><b>02</b><span>贰号包厢</span><small>未开台</small></button>
+                    <button class="room-choice" data-room-choice="4"><b>04</b><span>肆号包厢</span><small>未开台</small></button>
+                  </div>
+                  <button class="primary-button" data-action="confirm-assign">
+                    <span>确认开台</span>
+                    <small>2号包厢</small>
+                    <svg><use href="#i-chevron"></use></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="toast" id="toast" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-caption">
+          <span>01</span>
+          <p>面板中的每一步都可以点击体验；也可以从左侧直接切换页面。</p>
+        </div>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
