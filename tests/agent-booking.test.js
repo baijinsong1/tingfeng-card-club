@@ -7,6 +7,8 @@ const getMyReservation = require("../miniprogram/agent/teamBooking/apis/getMyRes
 const prepareCreateTeam = require("../miniprogram/agent/teamBooking/apis/prepareCreateTeam");
 const prepareJoinTeam = require("../miniprogram/agent/teamBooking/apis/prepareJoinTeam");
 const prepareLeaveTeam = require("../miniprogram/agent/teamBooking/apis/prepareLeaveTeam");
+const appConfig = require("../miniprogram/app.json");
+const mcpConfig = require("../miniprogram/agent/teamBooking/mcp.json");
 
 const NOW = new Date("2026-12-04T01:00:00.000Z");
 
@@ -129,5 +131,56 @@ test("AI 退出组队前确认存在预约并接力我的预约页", async () =>
   assert.equal(result.isError, false);
   assert.match(result.content[0].text, /确认退出/);
   assert.equal(result.handoff().path, "/pages/reservation/index");
+});
+
+test("AI 分包和五个原子接口均已声明", () => {
+  assert.equal(appConfig.agent.skills[0].name, "teamBooking");
+  assert.equal(appConfig.agent.skills[0].path, "agent/teamBooking");
+  assert.ok(
+    appConfig.subPackages.some(
+      (item) => item.root === "agent" && item.independent === true
+    )
+  );
+  assert.deepEqual(
+    mcpConfig.apis.map((item) => item.name),
+    [
+      "searchTeams",
+      "getMyReservation",
+      "prepareCreateTeam",
+      "prepareJoinTeam",
+      "prepareLeaveTeam"
+    ]
+  );
+});
+
+test("AI Skill 入口注册全部原子接口", () => {
+  const registered = [];
+  let skillPath = "";
+  global.wx = {
+    modelContext: {
+      createSkill(path) {
+        skillPath = path;
+        return {
+          registerAPI(name) {
+            registered.push(name);
+          }
+        };
+      }
+    }
+  };
+
+  const entry = require.resolve("../miniprogram/agent/teamBooking/index");
+  delete require.cache[entry];
+  require(entry);
+  delete global.wx;
+
+  assert.equal(skillPath, "/agent/teamBooking");
+  assert.deepEqual(registered, [
+    "searchTeams",
+    "getMyReservation",
+    "prepareCreateTeam",
+    "prepareJoinTeam",
+    "prepareLeaveTeam"
+  ]);
 });
 
