@@ -22,6 +22,7 @@ Other checks:
 - `npm run config:sync`: regenerate business-rule copies after editing `config/business.json`.
 - `npm run verify:ai`: validate AI Skill declarations and registration.
 - `npm run devtools:check`: verify Nightly login and skill compatibility.
+- `npm run preflight`: run project, developer-tool and release-status checks together.
 - `npm run release:status`: show the current release/compliance state.
 - `npm run release:check`: gate a new development-version upload.
 - `npm run publish:check`: gate formal publication.

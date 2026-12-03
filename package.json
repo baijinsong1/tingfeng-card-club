@@ -11,6 +11,7 @@
     "verify:ai": "node scripts/verify-ai-skill.js",
     "verify": "npm run config:check && node scripts/verify-project.js && npm run check && npm run verify:ai && npm test",
     "devtools:check": "node scripts/check-devtools.js",
+    "preflight": "npm run verify && npm run devtools:check && npm run release:status",
     "release:status": "node scripts/release-check.js --target status",
     "release:check": "node scripts/release-check.js --target upload",
     "publish:check": "node scripts/release-check.js --target publish",
