@@ -20,13 +20,36 @@ Page({
     creating: false
   },
 
-  onLoad() {
+  onLoad(options = {}) {
     this.setData({ statusBarHeight: getLayoutMetrics().statusBarHeight });
+    this.pendingCreateIntent = this.parseCreateIntent(options);
   },
 
   async onShow() {
     syncTabBar(this, 1);
-    await this.loadTeams(this.data.selectedDateKey);
+    const intent = this.pendingCreateIntent;
+    this.pendingCreateIntent = null;
+    await this.loadTeams((intent && intent.dateKey) || this.data.selectedDateKey);
+    if (intent) this.applyCreateIntent(intent);
+  },
+
+  parseCreateIntent(options) {
+    if (!options || options.intent !== "create") return null;
+    const dateKey = String(options.dateKey || "");
+    const time = String(options.time || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) return null;
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
+    return { dateKey, time };
+  },
+
+  applyCreateIntent(intent) {
+    if (!this.data.dateOptions.some((item) => item.key === intent.dateKey)) {
+      wx.showToast({ title: "该日期暂不可预约", icon: "none" });
+      return;
+    }
+    this.openCreatePanel();
+    if (this.applyCreateTime(intent.time)) return;
+    wx.showToast({ title: "该时间不可预约，请重新选择", icon: "none" });
   },
 
   async loadTeams(dateKey) {
@@ -119,6 +142,13 @@ Page({
 
   selectCreateTime(event) {
     const value = event.currentTarget.dataset.value;
+    this.applyCreateTime(value);
+  },
+
+  applyCreateTime(value) {
+    if (!this.data.createTimeSlots.some((item) => item.value === value)) {
+      return false;
+    }
     this.setData({
       createTime: value,
       createTimeSlots: this.data.createTimeSlots.map((item) => ({
@@ -126,6 +156,7 @@ Page({
         selected: item.value === value
       }))
     });
+    return true;
   },
 
   async createTeam() {

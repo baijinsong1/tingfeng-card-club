@@ -6,6 +6,23 @@
     "pages/reservation/index",
     "pages/admin/index"
   ],
+  "subPackages": [
+    {
+      "root": "agent",
+      "independent": true,
+      "pages": []
+    }
+  ],
+  "agent": {
+    "instruction": "agent/AGENTS.md",
+    "skills": [
+      {
+        "name": "teamBooking",
+        "description": "查询听风牌社组队与预约，并接力到页面供用户确认",
+        "path": "agent/teamBooking"
+      }
+    ]
+  },
   "window": {
     "navigationStyle": "custom",
     "navigationBarTextStyle": "black",

@@ -48,6 +48,7 @@ global.getCurrentPages = () => [{}, {}];
 const realSetTimeout = global.setTimeout;
 
 const store = require("../miniprogram/services/store");
+const date = require("../miniprogram/utils/date");
 
 function loadPage(relativePath) {
   const absolute = path.resolve(__dirname, "../miniprogram", relativePath);
@@ -119,6 +120,25 @@ test("组队页可以用快捷面板创建牌局", async () => {
   assert.ok(page.data.createTime);
   await page.createTeam();
   assert.ok(calls.navigations.some((item) => item.type === "navigateTo" && item.url.includes("/pages/detail/index")));
+});
+
+test("组队页可接收 AI 创建预约接力并预选时间", async () => {
+  const targetDate = date.getDateOptions(3)[1];
+  const page = loadPage("pages/teams/index.js");
+  page.onLoad({ intent: "create", dateKey: targetDate.key, time: "20:00" });
+  await page.onShow();
+
+  assert.equal(page.data.createPanelVisible, true);
+  assert.equal(page.data.createDateKey, targetDate.key);
+  assert.equal(page.data.createTime, "20:00");
+  assert.equal(
+    page.data.createTimeSlots.find((item) => item.selected).value,
+    "20:00"
+  );
+
+  page.closeCreatePanel();
+  await page.onShow();
+  assert.equal(page.data.createPanelVisible, false);
 });
 
 test("第四位顾客加入后进入我的预约", async () => {

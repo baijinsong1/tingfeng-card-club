@@ -1,0 +1,176 @@
+{
+  "apis": [
+    {
+      "name": "searchTeams",
+      "description": "查询听风牌社未来三天内可加入的四人组队牌局，可按日期和开始时间筛选。",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/teams/index"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dateKey": {
+            "type": "string",
+            "description": "开始日期，格式 YYYY-MM-DD；不传时查询未来三天"
+          },
+          "time": {
+            "type": "string",
+            "description": "开始时间，格式 HH:mm；不传时返回当天全部可加入牌局"
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "dateKey": { "type": "string" },
+          "time": { "type": "string" },
+          "bookingBlocked": { "type": "boolean" },
+          "teams": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "teamId": { "type": "string" },
+                "dateKey": { "type": "string" },
+                "dateLabel": { "type": "string" },
+                "time": { "type": "string" },
+                "count": { "type": "number" },
+                "remaining": { "type": "number" },
+                "canJoin": { "type": "boolean" },
+                "label": { "type": "string" },
+                "pagePath": {
+                  "type": "string",
+                  "format": "page-link",
+                  "x-link-text-field": "label"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "getMyReservation",
+      "description": "查询当前微信用户已经加入的有效牌局和预约状态。",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/reservation/index"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "hasReservation": { "type": "boolean" },
+          "team": {
+            "type": "object",
+            "properties": {
+              "teamId": { "type": "string" },
+              "dateKey": { "type": "string" },
+              "dateLabel": { "type": "string" },
+              "time": { "type": "string" },
+              "statusLabel": { "type": "string" },
+              "count": { "type": "number" },
+              "pagePath": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "prepareCreateTeam",
+      "description": "准备创建新的四人组队牌局，只打开预选日期的组队页面，不直接创建预约。",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/teams/index"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "dateKey": {
+            "type": "string",
+            "description": "开始日期，格式 YYYY-MM-DD"
+          },
+          "time": {
+            "type": "string",
+            "description": "开始时间，格式 HH:mm"
+          }
+        },
+        "required": ["dateKey", "time"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "dateKey": { "type": "string" },
+          "time": { "type": "string" },
+          "label": { "type": "string" },
+          "requiresConfirmation": { "type": "boolean" },
+          "pagePath": {
+            "type": "string",
+            "format": "page-link",
+            "x-link-text-field": "label"
+          }
+        }
+      }
+    },
+    {
+      "name": "prepareJoinTeam",
+      "description": "准备加入指定牌局，只打开牌局详情页，不直接加入。",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/detail/index"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "teamId": {
+            "type": "string",
+            "description": "牌局 ID，必须来自 searchTeams 查询结果"
+          }
+        },
+        "required": ["teamId"]
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "teamId": { "type": "string" },
+          "label": { "type": "string" },
+          "requiresConfirmation": { "type": "boolean" },
+          "pagePath": {
+            "type": "string",
+            "format": "page-link",
+            "x-link-text-field": "label"
+          }
+        }
+      }
+    },
+    {
+      "name": "prepareLeaveTeam",
+      "description": "准备退出当前预约，只打开我的预约页面，不直接退出。",
+      "_meta": {
+        "ui": {
+          "pagePath": "/pages/reservation/index"
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "hasReservation": { "type": "boolean" },
+          "requiresConfirmation": { "type": "boolean" }
+        }
+      }
+    }
+  ]
+}
+
