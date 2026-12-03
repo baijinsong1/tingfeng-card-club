@@ -36,6 +36,9 @@ Other checks:
 - Do not update `project.manifest.json` to claim a review, filing or certification passed unless the platform shows that state.
 - Do not deploy cloud writes, upload a version or publish without an explicit user request.
 - Add uncertain external-platform work as a blocker instead of guessing.
+- After completing and verifying a code-change task, commit the task-owned files and automatically push `main` to `origin`.
+- Do not push when tests fail, the working tree contains unresolved unrelated changes, credentials are unavailable, or the remote rejects the update. Report the blocker instead.
+- Intermediate TDD commits do not automatically trigger a push; push once the requested task is complete.
 
 ## Completion checklist
 
