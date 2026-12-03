@@ -107,19 +107,24 @@
 
     <view class="field-row">
       <text class="field-label">选择开始时间</text>
-      <text class="field-note">每 30 分钟一个时段</text>
+      <text class="field-note">全天可预约</text>
     </view>
-    <view wx:if="{{createTimeSlots.length}}" class="create-times">
-      <button
-        wx:for="{{createTimeSlots}}"
-        wx:key="value"
-        class="create-time {{item.selected ? 'is-selected' : ''}}"
-        data-value="{{item.value}}"
-        bindtap="selectCreateTime"
-      >
-        {{item.value}}
-      </button>
-    </view>
+    <picker
+      wx:if="{{createTimeStart}}"
+      mode="time"
+      value="{{createTime}}"
+      start="{{createTimeStart}}"
+      end="23:59"
+      bindchange="selectCreateTime"
+    >
+      <view class="time-picker">
+        <text class="time-picker__label">选择开始时间</text>
+        <view class="time-picker__value">
+          <text>{{createTime}}</text>
+          <text>⌄</text>
+        </view>
+      </view>
+    </picker>
     <view wx:else class="no-time">当天没有可预约时间，请选择其他日期。</view>
 
     <view class="create-rule">

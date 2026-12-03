@@ -282,28 +282,29 @@
   font-size: 21rpx;
 }
 
-.create-times {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12rpx;
-}
-
-.create-time {
-  display: flex !important;
-  width: 100% !important;
-  min-height: 76rpx;
+.time-picker {
+  display: flex;
+  min-height: 88rpx;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  padding: 0 24rpx;
   border: 1rpx solid #dfe4df;
   border-radius: 18rpx;
-  color: #202622;
+  background: #f8faf7;
+}
+
+.time-picker__label {
+  color: #6f756f;
   font-size: 24rpx;
 }
 
-.create-time.is-selected {
-  color: #ffffff;
-  border-color: #176b56;
-  background: #176b56;
+.time-picker__value {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  color: #176b56;
+  font-size: 32rpx;
+  font-weight: 600;
 }
 
 .no-time {

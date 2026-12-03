@@ -75,6 +75,27 @@ function buildTimeSlots(dateValue, config, now = new Date()) {
   return slots;
 }
 
+function minimumStartTime(dateValue, config, now = new Date()) {
+  const selectedDay = startOfDay(dateValue);
+  const earliest = new Date(
+    Math.max(
+      selectedDay.getTime(),
+      now.getTime() + config.minimumLeadMinutes * 60 * 1000
+    )
+  );
+  if (formatDateKey(earliest) !== formatDateKey(selectedDay)) return "";
+
+  const rounded = new Date(earliest);
+  const hadPartialMinute = rounded.getSeconds() > 0 || rounded.getMilliseconds() > 0;
+  rounded.setSeconds(0, 0);
+  if (hadPartialMinute) rounded.setMinutes(rounded.getMinutes() + 1);
+
+  const latestMinute = config.closingHour * 60 - 1;
+  const selectedMinute = rounded.getHours() * 60 + rounded.getMinutes();
+  if (selectedMinute > latestMinute) return "";
+  return formatTime(rounded);
+}
+
 function minutesUntil(value, now = new Date()) {
   return Math.max(0, Math.ceil((new Date(value).getTime() - now.getTime()) / 60000));
 }
@@ -105,6 +126,7 @@ module.exports = {
   combineDateAndTime,
   getDateOptions,
   buildTimeSlots,
+  minimumStartTime,
   minutesUntil,
   formatRemaining,
   formatClock

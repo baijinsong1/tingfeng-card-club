@@ -15,7 +15,7 @@ Page({
     createDateKey: "",
     createDateLabel: "",
     createDateOptions: [],
-    createTimeSlots: [],
+    createTimeStart: "",
     createTime: "",
     creating: false
   },
@@ -126,35 +126,21 @@ Page({
   },
 
   buildCreateSlots(dateValue) {
-    const slots = date
-      .buildTimeSlots(dateValue, config.business)
-      .filter((item) => !item.disabled);
-    const selected = slots[0] ? slots[0].value : "";
+    const start = date.minimumStartTime(dateValue, config.business);
     this.setData({
-      createTimeSlots: slots.map((item) => ({
-        ...item,
-        selected: item.value === selected
-      })),
-      createTime: selected
+      createTimeStart: start,
+      createTime: start
     });
   },
 
   selectCreateTime(event) {
-    const value = event.currentTarget.dataset.value;
-    this.applyCreateTime(value);
+    this.applyCreateTime(event.detail.value);
   },
 
   applyCreateTime(value) {
-    if (!this.data.createTimeSlots.some((item) => item.value === value)) {
-      return false;
-    }
-    this.setData({
-      createTime: value,
-      createTimeSlots: this.data.createTimeSlots.map((item) => ({
-        ...item,
-        selected: item.value === value
-      }))
-    });
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(value)) return false;
+    if (!this.data.createTimeStart || value < this.data.createTimeStart) return false;
+    this.setData({ createTime: value });
     return true;
   },
 

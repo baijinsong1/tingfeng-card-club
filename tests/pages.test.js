@@ -116,18 +116,15 @@ test("组队页可以用快捷面板创建牌局", async () => {
   await page.onShow();
   page.openCreatePanel();
   assert.equal(page.data.createPanelVisible, true);
-  assert.ok(page.data.createTimeSlots.length > 0);
+  assert.ok(page.data.createTimeStart);
   assert.ok(page.data.createTime);
   await page.selectCreateDate({
     currentTarget: { dataset: { key: page.data.createDateOptions[1].key } }
   });
-  assert.deepEqual(
-    page.data.createTimeSlots.map((item) => item.value),
-    Array.from({ length: 48 }, (_, index) => {
-      const hour = Math.floor(index / 2);
-      return `${String(hour).padStart(2, "0")}:${index % 2 ? "30" : "00"}`;
-    })
-  );
+  assert.equal(page.data.createTimeStart, "00:00");
+  assert.equal(page.data.createTime, "00:00");
+  page.selectCreateTime({ detail: { value: "02:37" } });
+  assert.equal(page.data.createTime, "02:37");
   await page.createTeam();
   assert.ok(calls.navigations.some((item) => item.type === "navigateTo" && item.url.includes("/pages/detail/index")));
 });
@@ -141,10 +138,6 @@ test("组队页可接收 AI 创建预约接力并预选时间", async () => {
   assert.equal(page.data.createPanelVisible, true);
   assert.equal(page.data.createDateKey, targetDate.key);
   assert.equal(page.data.createTime, "20:00");
-  assert.equal(
-    page.data.createTimeSlots.find((item) => item.selected).value,
-    "20:00"
-  );
 
   page.closeCreatePanel();
   await page.onShow();

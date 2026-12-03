@@ -90,9 +90,7 @@ test("云端返回给顾客的数据不暴露其他用户 OpenID", () => {
   assert.equal("subscriptions" in publicState, false);
 });
 
-test("云端允许全天整点和半点开始时间", () => {
-  const midnight = core.createInitialState(new Date("2026-12-03T15:00:00.000Z"));
-  const user = core.makeUser("openid-midnight");
+test("云端允许全天任意分钟开始时间", () => {
   assert.equal(
     core.assertStartTime(
       "2026-12-04T00:00:00+08:00",
@@ -107,14 +105,11 @@ test("云端允许全天整点和半点开始时间", () => {
     ).toISOString(),
     "2026-12-03T15:30:00.000Z"
   );
-  assert.throws(
-    () =>
-      core.createTeam(
-        midnight,
-        user,
-        { startAt: "2026-12-04T08:15:00+08:00" },
-        new Date("2026-12-03T15:00:00.000Z")
-      ),
-    (error) => error.code === "INVALID_SLOT"
+  assert.equal(
+    core.assertStartTime(
+      "2026-12-04T08:15:00+08:00",
+      new Date("2026-12-03T15:00:00.000Z")
+    ).toISOString(),
+    "2026-12-04T00:15:00.000Z"
   );
 });
