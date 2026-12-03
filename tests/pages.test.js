@@ -123,20 +123,10 @@ test("组队页可以用快捷面板创建牌局", async () => {
   });
   assert.deepEqual(
     page.data.createTimeSlots.map((item) => item.value),
-    [
-      "18:00",
-      "18:30",
-      "19:00",
-      "19:30",
-      "20:00",
-      "20:30",
-      "21:00",
-      "21:30",
-      "22:00",
-      "22:30",
-      "23:00",
-      "23:30"
-    ]
+    Array.from({ length: 48 }, (_, index) => {
+      const hour = Math.floor(index / 2);
+      return `${String(hour).padStart(2, "0")}:${index % 2 ? "30" : "00"}`;
+    })
   );
   await page.createTeam();
   assert.ok(calls.navigations.some((item) => item.type === "navigateTo" && item.url.includes("/pages/detail/index")));

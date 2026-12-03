@@ -165,12 +165,8 @@ function assertStartTime(startAt, now = new Date()) {
     throw operationError("START_TOO_FAR", "仅可预约未来 3 天内的时段");
   }
   const parts = chinaDateParts(start);
-  if (
-    parts.minute % 30 !== 0 ||
-    parts.hour < 18 ||
-    parts.hour >= 24
-  ) {
-    throw operationError("INVALID_SLOT", "请选择营业时间内的整点或半点时段");
+  if (parts.minute % 30 !== 0) {
+    throw operationError("INVALID_SLOT", "请选择整点或半点开始时间");
   }
   return start;
 }

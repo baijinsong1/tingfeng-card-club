@@ -1,7 +1,7 @@
 module.exports = {
   appName: "听风牌社",
   business: {
-    openingHour: 18,
+    openingHour: 0,
     closingHour: 24,
     slotMinutes: 30,
     minimumLeadMinutes: 30,
