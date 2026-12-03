@@ -1,12 +1,19 @@
 {
   "name": "tingfeng-club-miniprogram",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "听风牌社自助组队小程序",
   "scripts": {
     "test": "node --test tests/*.test.js",
     "check": "node scripts/validate-miniprogram.js",
-    "verify": "npm run check && npm test",
+    "config:sync": "node scripts/sync-business-config.js --write",
+    "config:check": "node scripts/sync-business-config.js",
+    "verify:ai": "node scripts/verify-ai-skill.js",
+    "verify": "npm run config:check && node scripts/verify-project.js && npm run check && npm run verify:ai && npm test",
+    "devtools:check": "node scripts/check-devtools.js",
+    "release:status": "node scripts/release-check.js --target status",
+    "release:check": "node scripts/release-check.js --target upload",
+    "publish:check": "node scripts/release-check.js --target publish",
     "set-appid": "node scripts/set-appid.js"
   }
 }

@@ -1,0 +1,28 @@
+{
+  "name": "听风牌社",
+  "appId": "wxfa649d5d5a2f8e03",
+  "cloud": {
+    "environmentId": "cloud1-d5gdgyl78084d8db9",
+    "functionName": "tingfengApi"
+  },
+  "release": {
+    "reviewingVersion": "1.0.0",
+    "sourceVersion": "1.1.0",
+    "uploadedVersion": "1.0.0",
+    "uploadedCommit": "ff79cf754bf39995bf749ccb9f0ddf979c481bfd",
+    "reviewStatus": "reviewing",
+    "lastUploadedAt": "2026-12-04T03:57:35+08:00",
+    "submittedAt": "2026-12-04T04:36:07+08:00"
+  },
+  "compliance": {
+    "filing": "reviewing",
+    "certification": "not_started",
+    "privacyGuide": "configured"
+  },
+  "ai": {
+    "enabled": true,
+    "skill": "teamBooking",
+    "status": "local_verified"
+  }
+}
+

@@ -1,0 +1,10 @@
+{
+  "openingHour": 0,
+  "closingHour": 24,
+  "slotMinutes": 30,
+  "minimumLeadMinutes": 30,
+  "joinCutoffMinutes": 15,
+  "bookingDays": 3,
+  "maxTeamSize": 4
+}
+

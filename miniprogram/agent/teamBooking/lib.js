@@ -1,3 +1,5 @@
+const business = require("./business.generated");
+
 const CHINA_OFFSET_MS = 8 * 60 * 60 * 1000;
 const ACTIVE_STATUSES = ["RECRUITING", "SCHEDULED", "ARRIVED", "OPEN"];
 const BOOKABLE_STATUSES = ["RECRUITING"];
@@ -77,7 +79,7 @@ function findActiveTable(teams, userId) {
 function normalizeTeam(team, userId, now = new Date()) {
   const members = activeMembers(team);
   const count = members.length;
-  const remaining = Math.max(0, 4 - count);
+  const remaining = Math.max(0, business.maxTeamSize - count);
   const beforeDeadline = now.getTime() < new Date(team.joinDeadline).getTime();
   const canJoin =
     team.status === "RECRUITING" &&

@@ -30,6 +30,16 @@ npm run verify
 
 该命令会检查页面注册、WXML 标签、事件处理函数、资源路径、JSON 和 JavaScript 语法，并运行全部单元测试。
 
+完整开发检查还会校验统一业务配置和 AI Skill 契约：
+
+```bash
+npm run verify
+npm run devtools:check
+npm run release:status
+```
+
+批量开发和发布流程见[批量小程序开发工作流](docs/批量小程序开发工作流.md)。
+
 ## 微信开发者工具
 
 1. 导入项目根目录。

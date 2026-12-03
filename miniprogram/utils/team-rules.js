@@ -1,3 +1,5 @@
+const business = require("../config/business.generated");
+
 const TEAM_STATUS = {
   RECRUITING: "RECRUITING",
   SCHEDULED: "SCHEDULED",
@@ -29,7 +31,7 @@ function seatCount(team) {
 }
 
 function remainingSeats(team) {
-  return Math.max(0, 4 - seatCount(team));
+  return Math.max(0, business.maxTeamSize - seatCount(team));
 }
 
 function hasMember(team, userId) {
@@ -68,7 +70,8 @@ function addMember(team, member, options = {}) {
     members: [...activeMembers(team), { ...member, state: "ACTIVE", joinedAt: now.toISOString() }]
   };
   const count = activeMembers(next).length;
-  next.status = count >= 4 ? TEAM_STATUS.SCHEDULED : TEAM_STATUS.RECRUITING;
+  next.status =
+    count >= business.maxTeamSize ? TEAM_STATUS.SCHEDULED : TEAM_STATUS.RECRUITING;
   return next;
 }
 
@@ -94,9 +97,11 @@ function removeMember(team, userId, now = new Date()) {
   return {
     ...team,
     members,
-    status: now.getTime() >= new Date(team.joinDeadline).getTime() && members.length < 4
+    status:
+      now.getTime() >= new Date(team.joinDeadline).getTime() &&
+      members.length < business.maxTeamSize
       ? TEAM_STATUS.UNFORMED
-      : members.length >= 4
+      : members.length >= business.maxTeamSize
         ? TEAM_STATUS.SCHEDULED
         : TEAM_STATUS.RECRUITING
   };

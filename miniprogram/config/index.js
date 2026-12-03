@@ -1,13 +1,8 @@
+const business = require("./business.generated");
+
 module.exports = {
   appName: "听风牌社",
-  business: {
-    openingHour: 0,
-    closingHour: 24,
-    slotMinutes: 30,
-    minimumLeadMinutes: 30,
-    joinCutoffMinutes: 15,
-    bookingDays: 3
-  },
+  business,
   cloud: {
     enabled: true,
     environmentId: "cloud1-d5gdgyl78084d8db9",

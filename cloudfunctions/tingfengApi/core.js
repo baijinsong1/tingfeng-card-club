@@ -9,6 +9,8 @@ const TEAM_STATUS = {
   CLOSED: "CLOSED"
 };
 
+const business = require("./business.generated");
+
 const INACTIVE_STATUSES = [
   TEAM_STATUS.CANCELLED,
   TEAM_STATUS.UNFORMED,
@@ -164,6 +166,14 @@ function assertStartTime(startAt, now = new Date()) {
   if (start.getTime() > now.getTime() + 3 * 24 * 60 * 60000) {
     throw operationError("START_TOO_FAR", "仅可预约未来 3 天内的时段");
   }
+  const parts = chinaDateParts(start);
+  const minuteOfDay = parts.hour * 60 + parts.minute;
+  if (
+    minuteOfDay < business.openingHour * 60 ||
+    minuteOfDay >= business.closingHour * 60
+  ) {
+    throw operationError("INVALID_TIME", "请选择营业时间内的开始时间");
+  }
   return start;
 }
 
@@ -249,7 +259,7 @@ function joinTeam(state, user, payload, now = new Date()) {
   if (now.getTime() >= new Date(team.joinDeadline).getTime()) {
     throw operationError("DEADLINE_PASSED", "报名已截止");
   }
-  if (activeMembers(team).length >= 4) {
+  if (activeMembers(team).length >= business.maxTeamSize) {
     throw operationError("TEAM_FULL", "本局已满");
   }
   if (hasMember(team, user.id)) {
@@ -267,7 +277,7 @@ function joinTeam(state, user, payload, now = new Date()) {
     team.status = TEAM_STATUS.SCHEDULED;
   }
 
-  const isFull = count >= 4;
+  const isFull = count >= business.maxTeamSize;
   addNotification(
     state,
     {

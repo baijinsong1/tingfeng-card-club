@@ -61,6 +61,8 @@ function checkWxml(file) {
 }
 
 const jsonFiles = [
+  "project.manifest.json",
+  "config/business.json",
   "project.config.json",
   "package.json",
   "miniprogram/app.json",
