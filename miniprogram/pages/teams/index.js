@@ -128,8 +128,7 @@ Page({
   buildCreateSlots(dateValue) {
     const slots = date
       .buildTimeSlots(dateValue, config.business)
-      .filter((item) => !item.disabled)
-      .slice(0, 9);
+      .filter((item) => !item.disabled);
     const selected = slots[0] ? slots[0].value : "";
     this.setData({
       createTimeSlots: slots.map((item) => ({
